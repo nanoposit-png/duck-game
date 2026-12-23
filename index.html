@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#315a3d">
-<meta name="description" content="Утиная Змейка 0.2 — сказочная аркадная игра: утка, живые червячки, пруд-заплывы, 9 костюмов, викторина и таблица рекордов.">
-<title>Утиная Змейка 0.2 — сказочный аркадный автомат</title>
+<meta name="description" content="Утиная Змейка — сказочная аркадная игра: утка, червячки, золотая лихорадка, викторина и таблица рекордов.">
+<title>Утиная Змейка — сказочный аркадный автомат</title>
 <style>
 /* ============================================================
-   УТИНАЯ ЗМЕЙКА 0.2 · сказка + аркадный автомат
+   УТИНАЯ ЗМЕЙКА · сказка + аркадный автомат
    ============================================================ */
 :root{
   --ink:#2f2115;
@@ -1429,787 +1429,6 @@ img{max-width:100%}
   .death-banner.show{animation:deathPop .3s ease both}
   .screen.screen-shake{animation:screenShake .4s linear both}
 }
-
-/* ============================================================
-   ВЕРСИЯ 0.2: адаптивная сцена, пруд, костюмы, отсчёт, бессмертие
-   ============================================================ */
-html,body{width:100%;height:100%;overflow:hidden}
-body{min-height:100%;position:relative}
-.cabinet{
-  position:fixed;
-  inset:0;
-  z-index:1;
-  width:auto;
-  height:auto;
-  margin:0;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:transparent;
-  box-shadow:none;
-  overflow:hidden;
-}
-.cabinet::before,.cabinet::after{display:none!important}
-.marquee,.legend,.cabinet-foot{display:none!important}
-.console{position:absolute;inset:0;padding:0}
-
-/* ---------- HUD ---------- */
-.hud{
-  position:absolute;
-  z-index:30;
-  display:flex;
-  flex-direction:column;
-  align-items:stretch;
-  gap:4px;
-  margin:0;
-  padding:0;
-  border:0;
-  border-radius:0;
-  background:none;
-  box-shadow:none;
-  pointer-events:none;
-  transition:opacity .18s ease;
-}
-.hud-main{
-  display:grid;
-  grid-template-columns:repeat(4,minmax(0,1fr)) auto minmax(130px,1.4fr);
-  gap:6px;
-  align-items:stretch;
-  padding:5px 8px 6px;
-  border:3px solid #c99742;
-  border-radius:10px;
-  background:linear-gradient(180deg,#0d1812,#16281e);
-  box-shadow:inset 0 0 0 2px #07100b,0 4px 0 #14251b;
-}
-.hud-main .stat{padding:3px 4px 4px}
-.hud-main .stat-label{font-size:9px;letter-spacing:.08em}
-.hud-main .stat-value{font-size:clamp(15px,2.3vw,24px);letter-spacing:.035em}
-.hud-info{
-  display:flex;
-  flex-direction:column;
-  justify-content:center;
-  gap:2px;
-  min-width:0;
-  padding:2px 9px;
-  overflow:hidden;
-  border-radius:6px;
-  border:2px dashed rgba(255,224,130,.2);
-  background:rgba(0,0,0,.14);
-  color:#f3dea4;
-  font-family:var(--font-arcade);
-  font-size:10px;
-  font-weight:700;
-  line-height:1.35;
-  white-space:nowrap;
-}
-.hud-info b{color:#ffe36e}
-.hud-info .info-sub{color:#b8d4ae;font-size:8.5px;letter-spacing:.02em;overflow:hidden;text-overflow:ellipsis}
-.hud .buffer-box{
-  flex-direction:row;
-  gap:5px;
-  padding:3px 7px 4px;
-  border-style:solid;
-  border-color:rgba(255,224,130,.22);
-}
-.hud .buffer-box .stat-label{font-size:7.5px;letter-spacing:.04em}
-.hud .pip{width:21px;height:21px;font-size:13px;border-radius:4px}
-.hud .buffs{
-  grid-column:auto;
-  display:flex;
-  flex-wrap:nowrap;
-  align-items:center;
-  gap:5px;
-  min-height:24px;
-  max-height:24px;
-  padding:0 2px;
-  overflow-x:auto;
-  overflow-y:hidden;
-  scrollbar-width:none;
-  pointer-events:auto;
-}
-.hud .buffs::-webkit-scrollbar{display:none}
-.hud .buff{
-  flex:0 0 auto;
-  padding:3px 8px 5px;
-  font-size:9px;
-  gap:4px;
-}
-.hud .buff .buff-fill{height:3px}
-.hud .buff-hint{
-  align-self:flex-start;
-  max-width:100%;
-  padding:2px 9px;
-  border:1px solid rgba(255,224,130,.18);
-  border-radius:999px;
-  background:rgba(8,22,14,.7);
-  color:#cfe0bd;
-  font-size:9.5px;
-  line-height:1.25;
-  white-space:nowrap;
-  overflow:hidden;
-  text-overflow:ellipsis;
-}
-
-/* Костюм-чип и новые баффы */
-.buff-costume{
-  color:#fff6d4;
-  border-color:var(--costume-color,#f3c24c);
-  background:linear-gradient(180deg,rgba(70,92,50,.94),rgba(34,52,32,.96));
-  box-shadow:0 0 10px rgba(255,220,120,.2);
-}
-.buff-costume img{
-  width:18px;
-  height:18px;
-  image-rendering:pixelated;
-  filter:drop-shadow(0 1px 0 rgba(0,0,0,.4));
-}
-.buff-invincible{
-  color:#e9fdff;
-  border-color:#8ee9ff;
-  background:linear-gradient(180deg,rgba(28,104,140,.94),rgba(12,58,88,.96));
-  box-shadow:0 0 12px rgba(120,230,255,.45);
-  animation:buffIn .24s cubic-bezier(.2,1.5,.4,1) both,invinciblePulse .5s ease-in-out infinite alternate;
-}
-@keyframes invinciblePulse{
-  from{box-shadow:0 0 6px rgba(120,230,255,.28)}
-  to{box-shadow:0 0 16px rgba(160,245,255,.75)}
-}
-.buff-ghost{
-  color:#f3e8ff;
-  border-color:#c4a7ff;
-  background:linear-gradient(180deg,rgba(86,62,148,.94),rgba(45,30,88,.96));
-  box-shadow:0 0 10px rgba(180,150,255,.35);
-}
-.buff-ghost.ready{color:#ffffff;border-color:#ffffff;box-shadow:0 0 14px rgba(200,240,255,.7)}
-
-/* ---------- Игровое поле, автоматически подогнанное под экран ---------- */
-.screen-frame{
-  position:absolute;
-  z-index:5;
-  margin:0;
-  padding:0;
-  border:0;
-  border-radius:15px;
-  background:#0b1712;
-  box-shadow:
-    0 0 0 4px #d9a746,
-    0 0 0 8px #6b4421,
-    0 20px 48px rgba(6,20,10,.62);
-  transition:left .22s ease,top .22s ease,width .22s ease,height .22s ease;
-}
-body.resizing .screen-frame,
-body.resizing .hud,
-body.resizing .control-deck{transition:none}
-.screen{
-  position:absolute;
-  inset:0;
-  width:100%;
-  height:100%;
-  aspect-ratio:auto;
-  border-radius:9px;
-  box-shadow:inset 0 0 0 2px #3d2b1b;
-  touch-action:none;
-  user-select:none;
-  -webkit-user-select:none;
-}
-#gameCanvas{width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
-body.phone-layout .screen-frame{
-  border-radius:11px;
-  box-shadow:0 0 0 3px #d9a746,0 0 0 6px #6b4421,0 10px 24px rgba(6,20,10,.55);
-}
-body.phone-layout .screen{border-radius:6px}
-body.landscape-phone .hud{z-index:40}
-body.landscape-phone .hud-main{padding:3px 6px;border-width:2px;background:linear-gradient(180deg,rgba(13,24,18,.94),rgba(22,40,30,.94))}
-body.landscape-phone .hud .buffs{opacity:.96}
-body.landscape-phone .control-deck{background:linear-gradient(180deg,rgba(19,39,29,.95),rgba(13,26,19,.95));padding:3px 6px}
-body.landscape-phone .dpad-btn{height:38px;font-size:18px}
-body.landscape-phone .deck-actions .btn{height:38px}
-
-/* Пруд: индикатор события на экране */
-.pond-badge{
-  position:absolute;
-  top:8px;
-  right:8px;
-  z-index:6;
-  display:none;
-  align-items:center;
-  gap:5px;
-  padding:4px 9px 7px;
-  overflow:hidden;
-  border:2px solid #a6edff;
-  border-radius:9px;
-  background:linear-gradient(180deg,rgba(18,112,148,.92),rgba(7,62,96,.95));
-  color:#eafcff;
-  font-family:var(--font-arcade);
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.03em;
-  text-shadow:0 1px 0 #053146;
-  box-shadow:0 3px 0 rgba(2,34,55,.6),0 0 16px rgba(100,230,255,.35);
-  pointer-events:none;
-}
-.pond-badge.show{display:inline-flex}
-.pond-badge .pond-wave{
-  display:inline-block;
-  font-size:14px;
-  line-height:1;
-  color:#bff6ff;
-  animation:pondWave 1.1s ease-in-out infinite;
-}
-@keyframes pondWave{0%,100%{transform:translateY(0) rotate(-6deg)}50%{transform:translateY(-2px) rotate(6deg)}}
-.pond-badge b{font-weight:900;color:#fff6b0}
-.pond-badge i{
-  position:absolute;
-  left:0;
-  bottom:0;
-  width:100%;
-  height:3px;
-  background:linear-gradient(90deg,#8ff3ff,#fff6a8);
-  transform-origin:0 50%;
-}
-
-/* ---------- Панель управления ---------- */
-.control-deck{
-  position:absolute;
-  z-index:30;
-  display:flex;
-  align-items:center;
-  gap:10px;
-  margin:0;
-  padding:6px 9px;
-  border-radius:12px;
-  border:2px solid #c99742;
-  background:linear-gradient(180deg,#13271d,#0d1a13);
-  box-shadow:inset 0 0 0 2px #07100b,0 4px 0 #14251b;
-  touch-action:none;
-  user-select:none;
-  -webkit-user-select:none;
-  transition:left .22s ease,top .22s ease,width .22s ease;
-}
-.control-deck .dpad{
-  display:flex;
-  flex-direction:row;
-  gap:6px;
-  flex:0 0 auto;
-}
-.control-deck .dpad-btn{
-  width:54px;
-  height:46px;
-  padding:0;
-  border-radius:11px;
-  font-size:20px;
-  touch-action:none;
-}
-.control-deck .dpad-btn.pressed,
-.control-deck .dpad-btn:active{
-  transform:translateY(3px);
-  box-shadow:0 1px 0 #5c3c1e,inset 0 2px 4px rgba(90,50,15,.35);
-}
-.control-deck .deck-info{
-  flex:1 1 auto;
-  min-width:0;
-  gap:3px;
-}
-.control-deck .buffer-line{
-  gap:5px;
-  font-size:9px;
-  letter-spacing:.02em;
-  white-space:nowrap;
-}
-.control-deck .buffer-line .pip{width:18px;height:18px;font-size:10px;border-radius:4px}
-.control-deck .deck-hints{
-  overflow:hidden;
-  font-size:10.5px;
-  line-height:1.35;
-  text-overflow:ellipsis;
-  white-space:nowrap;
-}
-.control-deck.deck-narrow .deck-info,
-body.phone-layout .control-deck .deck-info{display:none}
-.control-deck .deck-actions{
-  flex:0 0 auto;
-  display:flex;
-  gap:6px;
-  margin-left:auto;
-}
-.control-deck .deck-actions .btn{
-  min-width:64px;
-  height:46px;
-  padding:5px 11px;
-  border-width:2px;
-  border-radius:9px;
-  font-size:10.5px;
-  white-space:nowrap;
-  box-shadow:0 3px 0 var(--brown-dark),inset 0 2px 0 rgba(255,255,255,.45);
-}
-.control-deck .deck-actions .btn:active{transform:translateY(2px);box-shadow:0 1px 0 var(--brown-dark)}
-.lbl-short{display:none}
-.sound-compact .sound-short{display:none}
-.sound-compact .sound-long{display:inline}
-
-body.phone-layout .control-deck{
-  gap:5px;
-  padding:4px 5px;
-  border-radius:11px;
-}
-body.phone-layout .control-deck .dpad{flex:1 1 auto;gap:4px}
-body.phone-layout .control-deck .dpad-btn{
-  flex:1 1 0;
-  width:auto;
-  min-width:0;
-  height:46px;
-  font-size:21px;
-  border-radius:11px;
-}
-body.phone-layout .control-deck .deck-actions{gap:4px}
-body.phone-layout .control-deck .deck-actions .btn{
-  min-width:42px;
-  height:46px;
-  padding:0 7px;
-  font-size:11px;
-  border-radius:9px;
-}
-body.phone-layout .lbl-long{display:none}
-body.phone-layout .lbl-short{display:inline}
-
-/* ---------- Титульная карточка v0.2 ---------- */
-.version-pill{
-  display:inline-block;
-  margin-left:5px;
-  padding:1px 6px;
-  border-radius:999px;
-  background:#ffe36e;
-  color:#5a3312;
-  font-size:9px;
-  letter-spacing:.04em;
-  box-shadow:0 1px 0 rgba(107,69,35,.35);
-}
-
-/* ---------- Выбор костюма ---------- */
-.overlay.costume-overlay{z-index:125;background:radial-gradient(ellipse at center,rgba(38,50,22,.72),rgba(8,18,12,.94))}
-.costume-card{width:min(96vw,900px);text-align:left}
-.costume-top{
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  flex-wrap:wrap;
-  gap:8px;
-  margin-bottom:4px;
-}
-.costume-badge{
-  display:inline-flex;
-  align-items:center;
-  gap:6px;
-  padding:5px 11px;
-  border:2px solid #5c3417;
-  border-radius:999px;
-  background:linear-gradient(180deg,#ffe27a,#e6a435);
-  color:#4e290b;
-  font-family:var(--font-arcade);
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.06em;
-  text-transform:uppercase;
-  box-shadow:0 2px 0 #5c3417;
-}
-.costume-pause-note{
-  margin-left:auto;
-  font-size:11px;
-  font-weight:700;
-  color:#8a6b48;
-  white-space:nowrap;
-}
-.costume-card .quiz-timer-row{margin:6px 0 9px}
-.costume-card .quiz-question{font-size:clamp(16px,2.5vw,21px);margin-bottom:10px}
-.costume-options{
-  display:grid;
-  grid-template-columns:repeat(3,minmax(0,1fr));
-  gap:11px;
-  margin-top:4px;
-}
-.costume-option{
-  position:relative;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:7px;
-  padding:11px 10px 11px;
-  border:3px solid #8a6236;
-  border-radius:14px;
-  background:linear-gradient(180deg,#fffdf3,#f7ebc9);
-  color:#3f2c19;
-  text-align:center;
-  cursor:pointer;
-  box-shadow:0 5px 0 #8a6236,0 10px 18px rgba(80,50,20,.14);
-  transition:transform .1s ease,box-shadow .1s ease,background .16s ease,border-color .16s ease;
-}
-.costume-option:hover:not(:disabled){
-  transform:translateY(-3px);
-  border-color:var(--costume-color,#c98923);
-  background:linear-gradient(180deg,#fffef8,#fff2cc);
-  box-shadow:0 8px 0 #8a6236,0 14px 24px rgba(80,50,20,.2);
-}
-.costume-option:active:not(:disabled){transform:translateY(2px);box-shadow:0 2px 0 #8a6236}
-.costume-option:focus-visible{outline:3px solid #2f80c9;outline-offset:2px}
-.costume-option:disabled{cursor:default}
-.costume-option.picked{border-color:#4e8b3f;background:#e3f4c2;box-shadow:0 5px 0 #4e8b3f}
-.costume-option.dimmed{opacity:.5}
-.costume-option .costume-art{
-  display:grid;
-  place-items:center;
-  width:112px;
-  height:112px;
-  border-radius:16px;
-  background:radial-gradient(circle at 50% 34%,#fffbe0 0%,#ffe89a 48%,#efbf5c 78%,#d99c3c 100%);
-  box-shadow:inset 0 0 0 3px rgba(107,69,35,.18),inset 0 -5px 0 rgba(120,70,20,.12);
-}
-.costume-option .costume-art img{
-  width:96px;
-  height:96px;
-  image-rendering:pixelated;
-  filter:drop-shadow(0 4px 0 rgba(80,50,20,.25));
-  transition:transform .18s ease;
-}
-.costume-option:hover:not(:disabled) .costume-art img{transform:translateY(-3px) scale(1.04)}
-.costume-option .costume-name{
-  font-family:var(--font-arcade);
-  font-size:14px;
-  font-weight:900;
-  color:#5b341a;
-  letter-spacing:.01em;
-}
-.costume-option .costume-desc{
-  font-size:12px;
-  line-height:1.36;
-  color:#5a4630;
-}
-.costume-option .costume-tag{
-  margin-top:auto;
-  padding:2px 7px;
-  border-radius:999px;
-  background:rgba(138,98,54,.12);
-  color:#7a4a1b;
-  font-family:var(--font-arcade);
-  font-size:8.5px;
-  font-weight:900;
-  letter-spacing:.04em;
-  text-transform:uppercase;
-}
-.costume-option kbd{
-  position:absolute;
-  top:6px;
-  left:8px;
-  display:inline-block;
-  padding:1px 6px;
-  border:2px solid #7d5a34;
-  border-radius:5px;
-  background:#fff8e6;
-  color:#5a3a1c;
-  font-family:var(--font-arcade);
-  font-size:10px;
-  font-weight:900;
-  box-shadow:0 2px 0 #7d5a34;
-}
-.costume-card .quiz-footnote{max-width:700px;margin-left:auto;margin-right:auto}
-
-/* ---------- Отсчёт 3-2-1 ---------- */
-.overlay.countdown-overlay{
-  z-index:140;
-  background:radial-gradient(ellipse at center,rgba(24,46,30,.78),rgba(6,14,10,.95));
-  -webkit-backdrop-filter:blur(4px);
-  backdrop-filter:blur(4px);
-}
-.countdown-box{
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:10px;
-  padding:16px 22px;
-  text-align:center;
-  color:#fff6d8;
-}
-.countdown-costume{
-  display:none;
-  align-items:center;
-  gap:10px;
-  padding:6px 16px 6px 8px;
-  border:3px solid #e5b450;
-  border-radius:999px;
-  background:linear-gradient(180deg,rgba(38,68,46,.92),rgba(18,40,26,.94));
-  font-family:var(--font-arcade);
-  font-size:14px;
-  font-weight:900;
-  color:#fff3c8;
-  box-shadow:0 4px 0 #14251b;
-}
-.countdown-costume.show{display:inline-flex}
-.countdown-costume img{width:46px;height:46px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(0,0,0,.35))}
-.countdown-label{
-  font-family:var(--font-arcade);
-  font-size:clamp(13px,2.2vw,20px);
-  font-weight:900;
-  letter-spacing:.12em;
-  text-transform:uppercase;
-  color:#ffe36e;
-  text-shadow:0 2px 0 #3e2410,0 0 14px rgba(255,210,80,.5);
-}
-.countdown-number{
-  font-family:var(--font-display);
-  font-size:clamp(120px,27vmin,260px);
-  font-weight:900;
-  line-height:.86;
-  letter-spacing:.02em;
-  color:#ffe15a;
-  -webkit-text-stroke:clamp(3px,.6vmin,6px) #4a1c0e;
-  text-shadow:0 8px 0 #b5471e,0 14px 0 #4a1209,0 0 54px rgba(255,200,60,.85);
-}
-.countdown-number.pop{animation:countPop .58s cubic-bezier(.2,1.5,.4,1) both}
-@keyframes countPop{
-  0%{transform:scale(.28) rotate(-10deg);opacity:0}
-  62%{transform:scale(1.16) rotate(3deg);opacity:1}
-  100%{transform:scale(1) rotate(0);opacity:1}
-}
-.countdown-sub{
-  padding:4px 12px;
-  border-radius:999px;
-  background:rgba(9,30,20,.62);
-  color:#bfe9ff;
-  font-family:var(--font-arcade);
-  font-size:clamp(9px,1.4vw,12px);
-  font-weight:700;
-  letter-spacing:.04em;
-}
-
-/* ---------- Справка / свиток ---------- */
-.help-card{width:min(96vw,860px);text-align:left}
-.help-card .pause-title{text-align:center;margin-bottom:8px}
-.help-scroll{display:flex;flex-direction:column;gap:12px;max-height:min(62vh,620px);overflow-y:auto;padding-right:4px}
-.help-section h3{
-  margin:0 0 6px;
-  font-family:var(--font-arcade);
-  font-size:11px;
-  font-weight:900;
-  letter-spacing:.08em;
-  text-transform:uppercase;
-  color:#7a4318;
-}
-.help-legend{grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
-.help-legend .legend-item{background:rgba(255,255,255,.58)}
-.help-costumes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
-.help-costume{
-  display:flex;
-  align-items:center;
-  gap:7px;
-  padding:6px 7px;
-  border:2px solid rgba(111,74,36,.2);
-  border-radius:8px;
-  background:rgba(255,255,255,.56);
-}
-.help-costume img{flex:0 0 auto;width:38px;height:38px;image-rendering:pixelated;filter:drop-shadow(0 2px 0 rgba(80,50,20,.2))}
-.help-costume b{display:block;font-family:var(--font-arcade);font-size:10px;color:#5b341a;line-height:1.2}
-.help-costume span{display:block;font-size:10px;line-height:1.3;color:#584431}
-.help-actions{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin-top:12px}
-.help-actions .js-sound{min-width:150px}
-
-/* ---------- Мобильная адаптация v0.2 ---------- */
-@media (max-width:1100px){
-  .hud-main{grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:5px;padding:4px 6px 5px}
-  .hud-info{display:none}
-  .hud-main .stat-label{font-size:8px;letter-spacing:.05em}
-  .hud-main .stat-value{font-size:clamp(15px,2.8vw,21px)}
-  .hud .buff{padding:2px 7px 4px;font-size:8.5px}
-  .hud .buffs{min-height:21px;max-height:21px;gap:4px}
-  .hud .buff-hint{font-size:9px}
-  .help-legend{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .help-costumes{grid-template-columns:repeat(2,minmax(0,1fr))}
-}
-body.phone-layout .hud-main{
-  grid-template-columns:repeat(4,minmax(0,1fr)) 44px;
-  gap:4px;
-  padding:4px 5px 5px;
-  border-width:2px;
-  border-radius:9px;
-  box-shadow:inset 0 0 0 2px #07100b,0 3px 0 #14251b;
-}
-body.phone-layout .hud-main .stat{padding:2px 2px 3px;border-width:1.5px}
-body.phone-layout .hud-main .stat-label{font-size:6.5px;letter-spacing:.03em}
-body.phone-layout .hud-main .stat-value{font-size:clamp(14px,4.1vw,18px);letter-spacing:0;text-shadow:0 0 6px rgba(255,210,70,.3),1px 1px 0 #000}
-body.phone-layout .hud .buffer-box{flex-direction:column;gap:2px;padding:2px 2px;border-width:1.5px;border-radius:6px}
-body.phone-layout .hud .buffer-box .stat-label{font-size:6px;letter-spacing:.02em}
-body.phone-layout .hud .pip{width:16px;height:16px;font-size:10px;border-width:1.5px;border-radius:4px}
-body.phone-layout .hud .buffs{min-height:22px;max-height:22px;gap:4px;padding:0 1px}
-body.phone-layout .hud .buff{padding:2px 6px 4px;font-size:8px;gap:3px;border-width:1.5px}
-body.phone-layout .hud .buff-custom{display:none}
-body.phone-layout .hud .buff-hint{font-size:8.5px;padding:0 2px}
-body.phone-layout .hud .buff-costume img{width:15px;height:15px}
-body.phone-layout .toast{top:7px;max-width:88%;padding:5px 9px;font-size:10px}
-body.phone-layout .pond-badge{top:6px;right:6px;padding:3px 7px 6px;font-size:9.5px}
-body.landscape-phone .hud .buff-hint{display:none}
-body.landscape-phone .hud-main{grid-template-columns:repeat(4,minmax(0,1fr)) 40px;padding:2px 4px 3px}
-body.landscape-phone .hud-main .stat{padding:1px 2px 2px}
-body.landscape-phone .hud-main .stat-value{font-size:14px}
-body.landscape-phone .hud .buffs{min-height:18px;max-height:18px}
-body.landscape-phone .hud .buff{padding:1px 5px 3px;font-size:7.5px}
-@media (max-width:720px){
-  .costume-card{padding:12px 10px 13px;text-align:left}
-  .costume-card .quiz-question{font-size:16px;margin-bottom:8px}
-  .costume-options{grid-template-columns:1fr;gap:7px}
-  .costume-option{
-    flex-direction:row;
-    align-items:center;
-    gap:9px;
-    padding:7px 9px 7px 8px;
-    text-align:left;
-    border-width:2px;
-    box-shadow:0 3px 0 #8a6236;
-  }
-  .costume-option:hover:not(:disabled){transform:none;box-shadow:0 3px 0 #8a6236}
-  .costume-option:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #8a6236}
-  .costume-option .costume-art{flex:0 0 auto;width:62px;height:62px;border-radius:11px}
-  .costume-option .costume-art img{width:54px;height:54px}
-  .costume-option .costume-text{display:flex;flex-direction:column;gap:2px;min-width:0}
-  .costume-option .costume-name{font-size:13px}
-  .costume-option .costume-desc{font-size:11px;line-height:1.28}
-  .costume-option .costume-tag{display:none}
-  .costume-option kbd{position:static;align-self:flex-start;margin-left:auto;padding:0 5px;font-size:9px;box-shadow:0 1px 0 #7d5a34}
-  .costume-top{gap:4px}
-  .costume-pause-note{font-size:9.5px;white-space:normal}
-  .help-card{padding:12px 9px 13px}
-  .help-scroll{max-height:64vh}
-  .help-legend{grid-template-columns:repeat(2,minmax(0,1fr))}
-  .help-costumes{grid-template-columns:1fr}
-  .help-actions .btn{flex:1 1 100%}
-  .countdown-box{gap:7px;padding:10px}
-  .countdown-sub{font-size:9px;padding:3px 9px}
-}
-@media (max-height:520px) and (orientation:landscape){
-  .costume-card{max-height:calc(100dvh - 10px);padding:9px 12px 10px}
-  .costume-card .card-kicker{display:none}
-  .costume-card .quiz-question{font-size:14px;margin-bottom:6px}
-  .costume-options{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-  .costume-option{flex-direction:column;text-align:center;padding:6px 6px}
-  .costume-option .costume-art{width:56px;height:56px}
-  .costume-option .costume-art img{width:48px;height:48px}
-  .costume-option .costume-desc{font-size:10px}
-  .costume-option kbd{display:none}
-  .costume-card .quiz-footnote{display:none}
-  .countdown-number{font-size:120px}
-}
-
-/* ---------- v0.2: добор стилей и компактный HUD ---------- */
-.hud{gap:2px}
-.hud-main{padding:3px 7px 4px;gap:4px}
-.hud-main .stat{padding:1px 4px 2px}
-.hud-main .stat-label{font-size:8.5px;line-height:1.1}
-.hud-main .stat-value{font-size:clamp(15px,2.1vw,21px);line-height:1.05;margin-top:0}
-.hud .buffs{min-height:21px;max-height:21px;gap:4px}
-.hud .buff{padding:2px 7px 4px;font-size:8.5px;line-height:1.1}
-.buff-custom{display:none}
-.toast.water{
-  border-color:#1c5d7c;
-  color:#0b3c52;
-  background:linear-gradient(180deg,#e4fbff,#9fe4f4);
-  box-shadow:0 0 18px rgba(110,230,255,.55),0 4px 0 rgba(10,57,80,.5);
-}
-.toast.ghost{
-  border-color:#6d4a94;
-  color:#2e1748;
-  background:linear-gradient(180deg,#f7ecff,#d8c2f5);
-  box-shadow:0 0 18px rgba(190,150,255,.55),0 4px 0 rgba(60,35,95,.5);
-}
-.costume-text{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
-.help-note{margin:0;font-size:12px;line-height:1.5;color:#5a4630;background:rgba(255,255,255,.5);border:2px dashed rgba(107,69,35,.22);border-radius:8px;padding:8px 10px}
-.help-card .legend-item{text-align:left;align-items:flex-start;gap:5px}
-.help-card .legend-icon{width:36px;height:36px}
-.help-card .legend-item b{font-size:9.5px}
-.help-card .legend-item span{font-size:9.5px}
-body.phone-layout .hud-main{padding:3px 4px 4px;gap:3px}
-body.phone-layout .hud-main .stat{padding:1px 2px 2px}
-body.phone-layout .hud-main .stat-label{font-size:6.5px;line-height:1.1}
-body.phone-layout .hud-main .stat-value{font-size:clamp(14px,4vw,17px);line-height:1.05}
-body.phone-layout .hud .buffs{min-height:19px;max-height:19px;gap:3px}
-body.phone-layout .hud .buff{padding:1px 5px 3px;font-size:7.5px;line-height:1.1}
-body.phone-layout .hud .pip{width:15px;height:15px;font-size:9px}
-body.landscape-phone .hud-main{padding:2px 4px 3px}
-body.landscape-phone .hud-main .stat{padding:0 2px 1px}
-body.landscape-phone .hud-main .stat-value{font-size:13px}
-body.landscape-phone .hud .buffs{min-height:17px;max-height:17px}
-body.landscape-phone .hud .buff{padding:1px 5px 2px;font-size:7px}
-@media (max-height:700px) and (min-width:641px){
-  .hud-main{padding:2px 6px 3px}
-  .hud-main .stat-label{font-size:7.5px}
-  .hud-main .stat-value{font-size:18px}
-  .hud .buffs{min-height:18px;max-height:18px}
-  .hud .buff{padding:1px 6px 3px;font-size:8px}
-}
-@media (max-width:720px){
-  .costume-text{align-items:flex-start}
-  .help-note{font-size:11px;line-height:1.4;padding:6px 8px}
-  .help-card .legend-item{flex-direction:row;align-items:center;text-align:left}
-  .help-card .legend-icon{width:34px;height:34px}
-}
-
-
-/* v0.2: фиксы мобильного HUD */
-.hud .buffer-box{grid-column:auto}
-body.phone-layout .hud .buffer-box{grid-column:auto;min-width:0}
-body.phone-layout .sound-compact .sound-long{display:none}
-body.phone-layout .sound-compact .sound-short{display:inline}
-body.phone-layout .hud{gap:2px}
-body.phone-layout .hud-main{padding:2px 4px 3px;gap:3px}
-body.phone-layout .hud-main .stat{padding:1px 2px 2px}
-body.phone-layout .hud-main .stat-label{font-size:6.5px;line-height:1.05}
-body.phone-layout .hud-main .stat-value{font-size:clamp(14px,4vw,17px);line-height:1}
-body.phone-layout .hud .buffs{min-height:18px;max-height:18px}
-body.phone-layout .hud .buff-hint{display:none!important}
-
-/* v0.2: compact landscape phone */
-/* v0.2: large screens - slightly bigger UI so it reads well on wide stage */
-@media (min-width:1500px) and (min-height:900px){
-  .hud-main{padding:5px 10px 6px;gap:6px}
-  .hud-main .stat-label{font-size:10px}
-  .hud-main .stat-value{font-size:27px}
-  .hud .pip{width:25px;height:25px;font-size:15px}
-  .hud .buffs{min-height:26px;max-height:26px;gap:6px}
-  .hud .buff{padding:4px 9px 6px;font-size:10px}
-  .hud .buff-hint{font-size:11px;padding:3px 11px}
-  .hud-info{font-size:11.5px}
-  .hud-info .info-sub{font-size:10px}
-  .control-deck{padding:8px 11px;gap:12px}
-  .control-deck .dpad-btn{width:64px;height:54px;font-size:23px}
-  .control-deck .deck-actions .btn{min-width:82px;height:54px;font-size:12px}
-  .control-deck .buffer-line{font-size:10.5px}
-  .control-deck .deck-hints{font-size:12px}
-}
-
-body.landscape-phone .hud{gap:0}
-body.landscape-phone .hud-main{padding:1px 4px 2px;min-height:0;gap:3px}
-body.landscape-phone .hud-main .stat{padding:0 2px 1px;border-width:1px;border-radius:5px}
-body.landscape-phone .hud-main .stat-label{font-size:6px;line-height:1}
-body.landscape-phone .hud-main .stat-value{font-size:13px;line-height:1;text-shadow:0 0 5px rgba(255,210,70,.25),1px 1px 0 #000}
-body.landscape-phone .hud .buffer-box{padding:1px 2px;gap:2px;border-width:1px}
-body.landscape-phone .hud .buffer-box .stat-label{display:none}
-body.landscape-phone .hud .buffer-box .pip{width:15px;height:15px;font-size:9px;border-width:1px}
-body.landscape-phone .hud .buffs{position:absolute;top:100%;left:0;right:0;margin-top:2px;padding:0 2px;justify-content:flex-end;pointer-events:none}
-body.landscape-phone .hud .buff{padding:1px 5px 2px;font-size:7px}
-body.landscape-phone .control-deck{padding:3px 6px;border-radius:10px}
-body.landscape-phone.phone-layout .control-deck .dpad-btn{height:44px;font-size:21px}
-body.landscape-phone.phone-layout .control-deck .deck-actions .btn{height:44px;padding:0 6px;font-size:10.5px;min-width:40px}
-body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
-
-/* v0.2.1 performance: lighter compositing, calmer decorative background */
-.overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:radial-gradient(ellipse at center,rgba(18,38,24,.78),rgba(5,13,8,.95))}
-.overlay.quiz-overlay{background:radial-gradient(ellipse at center,rgba(22,44,28,.83),rgba(5,13,8,.96))}
-.overlay.costume-overlay{background:radial-gradient(ellipse at center,rgba(28,42,18,.83),rgba(5,13,8,.96))}
-.overlay.countdown-overlay{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:radial-gradient(ellipse at center,rgba(18,38,24,.88),rgba(4,10,7,.97))}
-.crt{mix-blend-mode:normal!important;opacity:.6}
-.sun{animation:none!important}
-.cloud{filter:none!important;opacity:.82}
-.hill{filter:none!important}
-.pond::after{animation:none!important}
-.reed{animation:none!important}
-.pixel-flower{animation:none!important}
-.buff-invincible{animation:buffIn .24s cubic-bezier(.2,1.5,.4,1) both!important}
 </style>
 </head>
 <body>
@@ -2238,54 +1457,55 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   <i class="pixel-flower" style="--c:#ffe36e;right:36vw;bottom:3vh;animation-delay:-.4s"></i>
 </div>
 
-<main class="cabinet" id="cabinet">
+<main class="cabinet">
+  <header class="marquee">
+    <div class="marquee-side" aria-hidden="true">★</div>
+    <div class="marquee-title">
+      <p class="eyebrow">Сказочный аркадный автомат</p>
+      <h1>Утиная Змейка</h1>
+      <p class="tagline">Солнечная полянка · червячки · хвост из помёта · викторина</p>
+    </div>
+    <div class="marquee-side" aria-hidden="true">★</div>
+  </header>
+
   <section class="console">
-    <div class="hud" id="hud" aria-label="Игровая панель">
-      <div class="hud-main">
-        <div class="stat"><span class="stat-label">ОЧКИ</span><span class="stat-value" id="scoreValue">000000</span></div>
-        <div class="stat"><span class="stat-label">РЕКОРД</span><span class="stat-value" id="bestValue">000000</span></div>
-        <div class="stat"><span class="stat-label">УРОВЕНЬ</span><span class="stat-value" id="levelValue">01</span></div>
-        <div class="stat"><span class="stat-label">ЧЕРВЯКИ</span><span class="stat-value" id="wormsValue">00</span></div>
-        <div class="buffer-box" title="Очередь поворотов: до двух команд">
-          <span class="stat-label">БУФЕР</span>
-          <div class="buffer-pips" id="bufferPips">
-            <span class="pip" id="pip0"></span>
-            <span class="pip" id="pip1"></span>
-          </div>
-        </div>
-        <div class="hud-info" id="nextInfo">
-          <span>Костюм через <b id="nextCostumeLeft">70</b> очк. · Пруд через <b id="nextPondLeft">120</b> очк.</span>
-          <span class="info-sub" id="hudSubInfo">Живые червячки · пруд-заплывы · 9 костюмов · 10 вопросов</span>
+    <div class="hud" aria-label="Игровая панель">
+      <div class="stat"><span class="stat-label">ОЧКИ</span><span class="stat-value" id="scoreValue">000000</span></div>
+      <div class="stat"><span class="stat-label">РЕКОРД</span><span class="stat-value" id="bestValue">000000</span></div>
+      <div class="stat"><span class="stat-label">УРОВЕНЬ</span><span class="stat-value" id="levelValue">01</span></div>
+      <div class="stat"><span class="stat-label">ЧЕРВЯКИ</span><span class="stat-value" id="wormsValue">00</span></div>
+      <div class="buffer-box" title="Очередь поворотов: до двух команд">
+        <span class="stat-label">БУФЕР</span>
+        <div class="buffer-pips" id="bufferPips">
+          <span class="pip" id="pip0"></span>
+          <span class="pip" id="pip1"></span>
         </div>
       </div>
       <div class="buffs" id="buffBar">
-        <span class="buff buff-costume costume-chip hidden" id="buffCostume"><img id="buffCostumeIcon" alt=""><span class="buff-name" id="buffCostumeName">Костюм</span></span>
         <span class="buff-hint" id="buffHint">Бонусы ищи на полянке: они мигают перед исчезновением</span>
         <div class="buff buff-gold hidden" id="buffGold"><span class="buff-name">ЗОЛОТАЯ ЛИХОРАДКА ×2</span><span class="buff-time" id="buffGoldTime">10,0 с</span><i class="buff-fill" id="buffGoldFill"></i></div>
         <div class="buff buff-chili hidden" id="buffChili"><span class="buff-name">ПЕРЕЦ: УСКОРЕНИЕ +2/ШАГ</span><span class="buff-time" id="buffChiliTime">7,0 с</span><i class="buff-fill" id="buffChiliFill"></i></div>
         <div class="buff buff-helper hidden" id="buffHelper"><span class="buff-name">УТЁНОК-ПОМОЩНИК</span><span class="buff-time" id="buffHelperTime">12,0 с</span><i class="buff-fill" id="buffHelperFill"></i></div>
         <div class="buff buff-shield hidden" id="buffShield"><span class="buff-name">СЫТЫЙ ЩИТ</span><span class="buff-time" id="buffShieldTime">1 раз</span><i class="buff-fill" id="buffShieldFill"></i></div>
-        <div class="buff buff-invincible hidden" id="buffInvincible"><span class="buff-name">БЕССМЕРТИЕ</span><span class="buff-time" id="buffInvincibleTime">2,0 с</span><i class="buff-fill" id="buffInvincibleFill"></i></div>
-        <div class="buff buff-ghost hidden" id="buffGhost"><span class="buff-name">ПРИЗРАК</span><span class="buff-time" id="buffGhostTime">9,0 с</span><i class="buff-fill" id="buffGhostFill"></i></div>
       </div>
     </div>
 
-    <div class="screen-frame" id="screenFrame">
+    <div class="screen-frame">
       <div class="screen" id="screen">
-        <canvas id="gameCanvas" width="672" height="448" aria-label="Игровое поле: солнечная полянка или пруд, утка в костюме, червячки и бонусы"></canvas>
+        <canvas id="gameCanvas" width="672" height="448" aria-label="Игровое поле: солнечная полянка, утка, червячки и бонусы"></canvas>
         <div class="crt" aria-hidden="true"></div>
-        <div class="pond-badge" id="pondBadge" aria-hidden="true"><span class="pond-wave">≈</span><span>ПРУД</span><b id="pondTime">15,0 с</b><i id="pondFill"></i></div>
         <div class="toast" id="toast" role="status" aria-live="polite"></div>
         <div class="death-banner" id="deathBanner" aria-live="assertive"></div>
       </div>
     </div>
 
-    <div class="control-deck" id="controlDeck">
+    <div class="control-deck">
       <div class="dpad" id="dpad" aria-label="Экранные кнопки управления">
-        <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Влево">◀</button>
         <button type="button" class="dpad-btn dpad-up" data-dir="up" aria-label="Вверх">▲</button>
-        <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Вниз">▼</button>
+        <button type="button" class="dpad-btn dpad-left" data-dir="left" aria-label="Влево">◀</button>
+        <div class="dpad-center" aria-hidden="true">УТЯ<br>★</div>
         <button type="button" class="dpad-btn dpad-right" data-dir="right" aria-label="Вправо">▶</button>
+        <button type="button" class="dpad-btn dpad-down" data-dir="down" aria-label="Вниз">▼</button>
       </div>
       <div class="deck-info">
         <div class="buffer-line">
@@ -2294,29 +1514,56 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
           <span id="bufferText">свободна</span>
         </div>
         <div class="deck-hints">
-          <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · свайп · экранные кнопки · <kbd>P</kbd> пауза · <kbd>M</kbd> звук · <kbd>H</kbd> свиток
+          <kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> или <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> — поворот ·
+          свайп по полю · экранные кнопки · <kbd>P</kbd> — пауза · <kbd>M</kbd> — звук
         </div>
-      </div>
-      <div class="deck-actions">
-        <button type="button" class="btn btn-ghost btn-slim" id="pauseBtn" aria-label="Пауза"><span class="lbl-long">Пауза</span><span class="lbl-short">II</span></button>
-        <button type="button" class="btn btn-ghost btn-slim js-sound sound-compact" aria-pressed="true" aria-label="Выключить звук" title="Звук: вкл"><span class="sound-long">Звук: вкл</span><span class="sound-short" aria-hidden="true">♪</span></button>
-        <button type="button" class="btn btn-ghost btn-slim" id="helpBtn" aria-label="Свиток правил, бонусов и костюмов" title="Свиток правил и костюмов"><span class="lbl-long">Свиток</span><span class="lbl-short">?</span></button>
+        <div class="deck-actions">
+          <button type="button" class="btn btn-ghost btn-slim" id="pauseBtn">Пауза</button>
+          <button type="button" class="btn btn-ghost btn-slim js-sound" aria-pressed="true">Звук: вкл</button>
+        </div>
       </div>
     </div>
   </section>
+
+  <section class="legend" aria-label="Свиток бонусов">
+    <h2>Свиток бонусов</h2>
+    <div class="legend-grid">
+      <div class="legend-item">
+        <img class="legend-icon" data-icon="trowel" alt="">
+        <div class="legend-text"><b>Садовый совок</b><span>Мгновенно убирает 3–5 кучек помёта из хвоста.</span></div>
+      </div>
+      <div class="legend-item">
+        <img class="legend-icon" data-icon="gold" alt="">
+        <div class="legend-text"><b>Золотой червячок</b><span>Уползает быстрее. Даёт «Золотую лихорадку»: ×2 очка на 10 с.</span></div>
+      </div>
+      <div class="legend-item">
+        <img class="legend-icon" data-icon="bread" alt="">
+        <div class="legend-text"><b>Хлебная корочка</b><span>«Сытый щит»: один раз можно смело наступить в свой помёт.</span></div>
+      </div>
+      <div class="legend-item">
+        <img class="legend-icon" data-icon="chili" alt="">
+        <div class="legend-text"><b>Перец чили</b><span>7 с ускорения и +2 очка за каждый шаг; червячки цепенеют от страха.</span></div>
+      </div>
+      <div class="legend-item">
+        <img class="legend-icon" data-icon="helper" alt="">
+        <div class="legend-text"><b>Утёнок-помощник</b><span>12 с бегает за уткой и сам склёвывает ближайших червяков в твою копилку.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <p class="cabinet-foot">★ Рекорды хранятся в браузере и вшиваются в скачанный файл duck.html ★</p>
 </main>
 
 <!-- ================= СТАРТОВЫЙ ЭКРАН ================= -->
 <div class="overlay show" id="startScreen" role="dialog" aria-modal="true" aria-labelledby="startTitle" aria-hidden="false">
   <div class="fairy-card start-card">
-    <p class="card-kicker">Добро пожаловать на пруд! <span class="version-pill">v0.2</span></p>
+    <p class="card-kicker">Добро пожаловать на пруд!</p>
     <h2 class="card-title" id="startTitle">Утиная Змейка</h2>
-    <p class="card-sub">Проведи утку по солнечной полянке, собирай живых червячков и бонусы, примеряй костюмы, заплывай в пруд-событие и отвечай на вопросы викторины — и не наступай в собственный хвост!</p>
+    <p class="card-sub">Проведи утку по солнечной полянке, собирай живых червячков и особые бонусы, отвечай на вопросы викторины — и не наступай в собственный хвост!</p>
     <div class="how-chips" aria-label="Краткая инструкция">
       <span class="chip">Стрелки / WASD</span>
       <span class="chip">Свайпы по полю</span>
-      <span class="chip">Экранные кнопки</span>
-      <span class="chip">Пруд и 9 костюмов</span>
+      <span class="chip">Кнопки-стрелки</span>
       <span class="chip">Буфер на 2 поворота</span>
     </div>
     <div class="lb-block">
@@ -2327,10 +1574,9 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     <div class="card-actions">
       <button type="button" class="btn btn-primary btn-big" id="startBtn">▶ Играть</button>
       <button type="button" class="btn btn-gold js-download">Скачать файл с моим рекордом</button>
-      <button type="button" class="btn btn-ghost js-help">Свиток правил и костюмов</button>
       <button type="button" class="btn btn-ghost js-sound" aria-pressed="true">Звук: вкл</button>
     </div>
-    <p class="card-note">Управление: <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, свайпы или экранные кнопки. <kbd>P</kbd> — пауза, <kbd>M</kbd> — звук, <kbd>H</kbd> — свиток правил и костюмов.</p>
+    <p class="card-note">Управление: <kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd> / <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd>, свайпы или экранные кнопки. <kbd>P</kbd> — пауза, <kbd>M</kbd> — звук.</p>
   </div>
 </div>
 
@@ -2367,7 +1613,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     <div class="quiz-options" id="quizOptions"></div>
     <div class="quiz-feedback" id="quizFeedback" aria-live="polite"></div>
     <div style="text-align:center"><button type="button" class="btn btn-primary quiz-continue" id="quizContinue">Продолжить игру ▶</button></div>
-    <p class="quiz-footnote">За верный ответ: +100 очков и бонус за скорость, а из хвоста исчезает 1 кучка. За ошибку или просрочку штрафа нет. После ответа — отсчёт 3–2–1 и 2 секунды бессмертия.</p>
+    <p class="quiz-footnote">За верный ответ: +100 очков и бонус за скорость, а из хвоста исчезает 1 кучка. За ошибку или просрочку штрафа нет.</p>
   </div>
 </div>
 
@@ -2406,71 +1652,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   </div>
 </div>
 
-
-<!-- ================= ВЫБОР КОСТЮМА ================= -->
-<div class="overlay costume-overlay" id="costumeModal" role="dialog" aria-modal="true" aria-labelledby="costumeTitle" aria-hidden="true">
-  <div class="fairy-card costume-card" id="costumeCard">
-    <p class="card-kicker">Примерка у пруда · игра на паузе</p>
-    <div class="costume-top">
-      <span class="costume-badge">★ Гардероб утки</span>
-      <span class="costume-pause-note">Выбери костюм · 20 секунд на раздумье</span>
-    </div>
-    <div class="quiz-timer-row costume-timer-row">
-      <div class="quiz-timer" id="costumeTimer"><div class="quiz-timer-fill" id="costumeTimerFill"></div></div>
-      <span class="quiz-timer-text" id="costumeTimerText">20,0 с</span>
-    </div>
-    <h2 class="quiz-question" id="costumeTitle">Какой костюм надеть утке?</h2>
-    <div class="costume-options" id="costumeOptions"></div>
-    <p class="quiz-footnote">Костюм действует до следующей примерки. Не успеешь выбрать за 20 секунд — утка наденет первый попавшийся. После выбора: отсчёт 3–2–1 и 2 секунды бессмертия.</p>
-  </div>
-</div>
-
-<!-- ================= ОТСЧЁТ 3-2-1 ================= -->
-<div class="overlay countdown-overlay" id="countdownOverlay" role="dialog" aria-modal="true" aria-label="Отсчёт перед продолжением игры" aria-hidden="true">
-  <div class="countdown-box">
-    <div class="countdown-costume" id="countdownCostume"><img id="countdownCostumeIcon" alt=""><span id="countdownCostumeName"></span></div>
-    <div class="countdown-label" id="countdownLabel">Приготовься!</div>
-    <div class="countdown-number" id="countdownNumber">3</div>
-    <div class="countdown-sub">После отсчёта — 2 секунды бессмертия</div>
-  </div>
-</div>
-
-<!-- ================= СПРАВКА: БОНУСЫ И КОСТЮМЫ ================= -->
-<div class="overlay" id="helpScreen" role="dialog" aria-modal="true" aria-labelledby="helpTitle" aria-hidden="true">
-  <div class="fairy-card help-card">
-    <p class="card-kicker">Сказочная памятка</p>
-    <h2 class="pause-title" id="helpTitle">Свиток утки</h2>
-    <div class="help-scroll">
-      <div class="help-section">
-        <h3>Бонусы на полянке и в пруду</h3>
-        <div class="legend-grid help-legend">
-          <div class="legend-item"><img class="legend-icon" data-icon="trowel" alt=""><div class="legend-text"><b>Садовый совок</b><span>Мгновенно убирает 3–5 кучек помёта из хвоста.</span></div></div>
-          <div class="legend-item"><img class="legend-icon" data-icon="gold" alt=""><div class="legend-text"><b>Золотой червячок</b><span>Уползает быстрее. Даёт «Золотую лихорадку»: ×2 очка на 10 с.</span></div></div>
-          <div class="legend-item"><img class="legend-icon" data-icon="bread" alt=""><div class="legend-text"><b>Хлебная корочка</b><span>«Сытый щит»: один раз можно смело наступить в свой помёт.</span></div></div>
-          <div class="legend-item"><img class="legend-icon" data-icon="chili" alt=""><div class="legend-text"><b>Перец чили</b><span>7 с ускорения и +2 очка за каждый шаг; червячки цепенеют от страха.</span></div></div>
-          <div class="legend-item"><img class="legend-icon" data-icon="helper" alt=""><div class="legend-text"><b>Утёнок-помощник</b><span>12 с бегает за уткой и сам склёвывает ближайших червяков в твою копилку.</span></div></div>
-        </div>
-      </div>
-      <div class="help-section">
-        <h3>Пруд-событие</h3>
-        <p class="help-note">Когда очки доходят до порога, полянка на 15 секунд превращается в пруд: забор исчезает, а утка, доплыв до края, выныривает с противоположной стороны. Каждый следующий пруд требует всё больше очков. Король пруда продлевает заплыв на 25%.</p>
-      </div>
-      <div class="help-section">
-        <h3>Девять костюмов утки</h3>
-        <div class="help-costumes" id="helpCostumes"></div>
-      </div>
-      <div class="help-section">
-        <h3>Управление и правила</h3>
-        <p class="help-note">Стрелки или WASD, свайпы по полю и большие кнопки под полем. Буфер запоминает до двух поворотов вперёд. Викторина появляется заметно реже: примерно раз в 80–100 секунд или после 10–14 червяков, а её очки не считаются для следующего костюма. Викторина и примерка костюма ставят игру на паузу; после ответа или выбора идёт отсчёт 3–2–1 и включается бессмертие на 2 секунды. Врезаться в забор или наступить в свой хвост — проигрыш (если не спасает щит, призрак или бессмертие).</p>
-      </div>
-    </div>
-    <div class="help-actions">
-      <button type="button" class="btn btn-primary" id="helpCloseBtn">Понятно, к игре ▶</button>
-      <button type="button" class="btn btn-ghost js-sound" aria-pressed="true">Звук: вкл</button>
-    </div>
-  </div>
-</div>
-
 <script>
 (function () {
   'use strict';
@@ -2495,28 +1676,16 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   /* ============================================================
      КОНСТАНТЫ И МЕЛКИЕ ПОМОЩНИКИ
      ============================================================ */
-  const VERSION = '0.2.0';
-  let COLS = 24;
-  let ROWS = 16;
+  const COLS = 24;
+  const ROWS = 16;
   const CELL = 28;
-  let W = COLS * CELL;
-  let H = ROWS * CELL;
+  const W = COLS * CELL;
+  const H = ROWS * CELL;
   const TAU = Math.PI * 2;
 
   const STORAGE_KEY = 'duck_snake_leaderboard_v1';
   const SOUND_KEY = 'duck_snake_sound_v1';
   const WORM_TARGET = 4;
-
-  /* v0.2: параметры новых механик */
-  const POND_BASE_DURATION = 15;      // секунд длится пруд-событие
-  const COSTUME_SELECT_MS = 20000;    // 20 секунд на выбор костюма
-  const COUNTDOWN_SECONDS = 3;        // отсчёт 3-2-1
-  const INVINCIBLE_SECONDS = 2;       // бессмертие после паузы
-  const MAGNET_RADIUS = 4.35;         // радиус магнита в клетках
-  const MAGNET_PERIOD = 0.42;         // как часто магнит притягивает
-  const GHOST_COOLDOWN = 9;           // перезарядка призрака
-  const PHONE_AREA_RATIO = 0.80;      // площадь геймплея на телефоне
-  const DESKTOP_AREA_RATIO = 0.60;    // площадь геймплея на компьютере
 
   const DIRS = Object.freeze({
     up: { x: 0, y: -1 },
@@ -2640,39 +1809,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     gameOverLeaderboard: $('gameOverLeaderboard'),
     restartBtn: $('restartBtn'),
     menuBtn: $('menuBtn'),
-    pauseBtn: $('pauseBtn'),
-    screenFrame: $('screenFrame'),
-    hud: $('hud'),
-    controlDeck: $('controlDeck'),
-    nextInfo: $('nextInfo'),
-    nextCostumeLeft: $('nextCostumeLeft'),
-    nextPondLeft: $('nextPondLeft'),
-    hudSubInfo: $('hudSubInfo'),
-    pondBadge: $('pondBadge'),
-    pondTime: $('pondTime'),
-    pondFill: $('pondFill'),
-    buffCostume: $('buffCostume'),
-    buffCostumeIcon: $('buffCostumeIcon'),
-    buffCostumeName: $('buffCostumeName'),
-    buffInvincible: $('buffInvincible'), buffInvincibleTime: $('buffInvincibleTime'), buffInvincibleFill: $('buffInvincibleFill'),
-    buffGhost: $('buffGhost'), buffGhostTime: $('buffGhostTime'), buffGhostFill: $('buffGhostFill'),
-    costumeModal: $('costumeModal'),
-    costumeCard: $('costumeCard'),
-    costumeOptions: $('costumeOptions'),
-    costumeTimer: $('costumeTimer'),
-    costumeTimerFill: $('costumeTimerFill'),
-    costumeTimerText: $('costumeTimerText'),
-    countdownOverlay: $('countdownOverlay'),
-    countdownNumber: $('countdownNumber'),
-    countdownLabel: $('countdownLabel'),
-    countdownCostume: $('countdownCostume'),
-    countdownCostumeIcon: $('countdownCostumeIcon'),
-    countdownCostumeName: $('countdownCostumeName'),
-    helpScreen: $('helpScreen'),
-    helpCloseBtn: $('helpCloseBtn'),
-    helpCostumes: $('helpCostumes'),
-    helpBtn: $('helpBtn'),
-    helpTitle: $('helpTitle')
+    pauseBtn: $('pauseBtn')
   };
   dom.ctx = dom.canvas.getContext('2d');
   const ALL_OVERLAYS = Array.prototype.slice.call(document.querySelectorAll('.overlay'));
@@ -2802,8 +1939,25 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     W: '#fff1b8', M: '#e2a72c', F: '#ff8a24', A: '#d95b12', N: '#7a360a', G: '#ffffff'
   };
   const PAL_POOP = {
-    O: '#2f1b0d', D: '#5a3517', B: '#7c4a1d', M: '#9a6226', G: '#8b6a2a', L: '#c58a3d', H: '#e6b265', W: '#fffaf0', S: '#e0d4b8', K: '#1f1209'
+    O: '#26250f', D: '#41461b', G: '#5f6329', L: '#7b8037', H: '#a9ae54',
+    W: '#f7f3df', S: '#c8d2bb', K: '#1c1a0d'
   };
+  const PAL_WORM = {
+    O: '#5a1f30', P: '#ff7fa3', L: '#ffb3c9', H: '#ffe1ea', D: '#d94f78', E: '#fffdf5', K: '#26151f'
+  };
+  const PAL_WORM_GOLD = {
+    O: '#7a4a08', P: '#ffd447', L: '#fff2a8', H: '#fffbe0', D: '#e0a116', E: '#fffdf4', K: '#3b2608'
+  };
+  const PAL_TROWEL = {
+    O: '#3b2a18', H: '#eebc64', A: '#a66930', S: '#969ca4', L: '#cad1d8', D: '#697078', W: '#fafcff', T: '#764822'
+  };
+  const PAL_BREAD = {
+    O: '#543016', J: '#c68034', I: '#ecb25c', W: '#fae0a0', D: '#a06026', H: '#fff0c4'
+  };
+  const PAL_CHILI = {
+    O: '#4a1414', R: '#e42e2a', H: '#ff7a56', D: '#a81a22', G: '#489a3a', L: '#89d052'
+  };
+
   /* Утка, 26×26, вид справа. Детали: силуэт тела, перья на грудке,
      крыло (3 кадра), хвостик-кисточка, шея, голова, клюв с ноздрёй,
      блестящий глаз со зрачком, хохолок, перепончатые лапки (2 кадра). */
@@ -2869,83 +2023,42 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     '.OOOOO.'
   ];
 
-  /* Классическая завитая «колбаска» помёта: три яруса, закрученный кончик с белой мочевой кислотой, тени и блики. 28×28. */
+  /* Хвост-какашки: изогнутая оливково-коричневая колбаска с белым
+     кончиком мочевой кислоты, тенями и бликами. 24×20. */
   const POOP_MATRIX = [
-    '............................',
-    '............................',
-    '...............OOO..........',
-    '..............OWWO..........',
-    '..............OWWWO.........',
-    '.............OWWWMO.........',
-    '..........OOOKWWWO..........',
-    '.........OHHLKKMBKOO........',
-    '........OLLLLDKKKKDO........',
-    '........OLLLMMDDDDBBO.......',
-    '........OLMMMMMBBBBO........',
-    '.......OMMMMMBBBBBBO........',
-    '......OKKMMBBBBBBDDKOO......',
-    '.....OLDKKKBBBBDDKKKDO......',
-    '....OLLLDDKKKKKKKKDDBBO.....',
-    '....OMMMMMDDDDDDDDBBDDO.....',
-    '.....OMMMBBBBBBBBBDDDDO.....',
-    '......OBBBBBBBBDDDDDDO......',
-    '.....OKBBBBBBDDDDDDDKKO.....',
-    '....ODKKKKDDDDDDDDKKKDLO....',
-    '...OMMLDDKKKKKKKKKKDDLDDO...',
-    '...OMMMLMDDDDDDDDDDDLDDDO...',
-    '...OMKBBLBBBBBBBBDLLDDDKO...',
-    '...OBDKBBLBBBBDDLLDDDDKDO...',
-    '....OOKKBBLLLLLLDDDKKKOO....',
-    '......OOKKKKKDKKKKKDOO......',
-    '........OOOOOOOOOOOO........',
-    '............................'
+    '........................',
+    '..............OOOOO.....',
+    '.............OWWWWWO....',
+    '.............OWWSSWO....',
+    '.............OWWSSWO....',
+    '.............OOGGGOO....',
+    '............OOGGGGGO....',
+    '...........OOGLLGGGGO...',
+    '..........OOGLLHGGGGDO..',
+    '.........OOGLLHGGGGGDO..',
+    '........OOGLLHGGGDGGGDO.',
+    '.......OOGLHGGGGDGGDGGDO',
+    '......OOGLGGGGGDGGDGGDO.',
+    '.....OOGGGGGGDGGDGGGDO..',
+    '....OOGGGGGGDGGDGGDDO...',
+    '...OOGGGGGGDGGDGGDDO....',
+    '...OOGGGGGGDDDDDDDO.....',
+    '...OODDDDDOOOOOOO.......',
+    '....OOOOO...............',
+    '........................'
   ];
   const SMEAR_MATRIX = [
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '............................',
-    '....B...................OB..',
-    '...OOO.................OMO..',
-    '...OOO...........OOO....O...',
-    '......O.B..OOOOOOHO.........',
-    '...OOOLOOOOHHHHHHLLOOOOO....',
-    '...OLHHHHHHHLWWWLKLLMMMMO...',
-    '...OHHHLKLLWWWWWSMMMMMBBBO..',
-    '...OLLLLLLMWSWWSWBBKBBBBO...',
-    '...OOMMMMMMMBSWBBBBBBBBOO...',
-    '.....OOOBBBBBKBBBBDDOOO.....',
-    '........OOOOOOOOOOOO........',
-    '............................',
-    '............................',
-    '............................'
+    '........................',
+    '........OO....OO........',
+    '......OOGGOO.OOGGOO.....',
+    '....OOGLLGGGOOGGGGDO....',
+    '...OGLLHGGGGGGGGGGGDO...',
+    '..OGGGGGDDDGGGGDDDGGDO..',
+    '..OOGGGGGGWWGGGGGGGGDO..',
+    '...OODDGGGGOOGGGGDDDO...',
+    '.....OODDO....OODOO.....',
+    '.......OO......OO.......'
   ];
-
-  const PAL_WORM = {
-    O: '#5a1f30', P: '#ff7fa3', L: '#ffb3c9', H: '#ffe1ea', D: '#d94f78', E: '#fffdf5', K: '#26151f'
-  };
-  const PAL_WORM_GOLD = {
-    O: '#7a4a08', P: '#ffd447', L: '#fff2a8', H: '#fffbe0', D: '#e0a116', E: '#fffdf4', K: '#3b2608'
-  };
-  const PAL_TROWEL = {
-    O: '#3b2a18', H: '#eebc64', A: '#a66930', S: '#969ca4', L: '#cad1d8', D: '#697078', W: '#fafcff', T: '#764822'
-  };
-  const PAL_BREAD = {
-    O: '#543016', J: '#c68034', I: '#ecb25c', W: '#fae0a0', D: '#a06026', H: '#fff0c4'
-  };
-  const PAL_CHILI = {
-    O: '#4a1414', R: '#e42e2a', H: '#ff7a56', D: '#a81a22', G: '#489a3a', L: '#89d052'
-  };
 
   /* Живой розовый червяк с сегментами и глазами. 24×12. */
   const WORM_MATRIX = [
@@ -3050,679 +2163,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   ];
 
   /* ============================================================
-     КОСТЮМЫ УТКИ (9 штук): палитры, оверлеи и эффекты
-     ============================================================ */
-  const COSTUME_ORDER = ["magneto", "flash", "business", "cosmo", "ninja", "bee", "king", "ghost", "pirate"];
-  const COSTUME_DEFS = {
-  "magneto": {
-    "name": "Магнетит",
-    "color": "#c22a45",
-    "tag": "Marvel · магнит",
-    "desc": "Притягивает червячков и бонусы в радиусе 4 клеток. Магнитное поле пульсирует вокруг утки.",
-    "palette": {},
-    "wingPalette": {
-      "W": "#8e3fc4",
-      "M": "#5a1d86",
-      "O": "#2b0f45"
-    },
-    "footPalette": {},
-    "overlayPalette": {
-      "P": "#6b2a9a",
-      "p": "#45156b",
-      "Q": "#9c55d1",
-      "R": "#b3202f",
-      "r": "#7d1420",
-      "A": "#e04a52",
-      "G": "#ffd23f",
-      "S": "#e6e9f2"
-    },
-    "alpha": 1,
-    "bodyOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........AAAA............",
-      "........PGGAAAR...........",
-      "....PP..PGAGAARR..........",
-      "...PPPP.PPAAAAGGG.........",
-      "..PPPPPPPPRRRRGRG.........",
-      "..PPP.PPPPRRRRGRGr........",
-      ".....PPPPPRRRRGGGr........",
-      ".....pppppRRRRRRRrr.......",
-      "......pppprrrrrrrrr.......",
-      ".......ppp................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ],
-    "topOverlay": [
-      "............S.............",
-      "..........rrSr............",
-      "........rrASSArr..........",
-      ".......rRAAAAAARr.........",
-      "......rRAAAAAAAARr........",
-      "......rAAAAAAAAAAr........",
-      ".....rRAAASSSSSSARr.......",
-      ".....rRRRS......SRr.......",
-      ".....rRRRS......SRr.......",
-      "......rRRS......Sr........",
-      "......rRRRS....SRr........",
-      ".......rRRS.....r.........",
-      "........rr................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "flash": {
-    "name": "Флэш",
-    "color": "#e6302a",
-    "tag": "DC · скорость",
-    "desc": "Утка быстрее на 15%, червячки ползут вдвое медленнее, а за уткой тянется электрический шлейф.",
-    "palette": {
-      "O": "#4a1210",
-      "Y": "#e6302a",
-      "L": "#ff6a4a",
-      "H": "#ffe04a",
-      "S": "#b91c1c",
-      "D": "#8e1414",
-      "B": "#ff9a2e",
-      "R": "#e76a13",
-      "E": "#fffdf4",
-      "P": "#241a12",
-      "W": "#ffd93b",
-      "M": "#f0a51e",
-      "F": "#ffd23f",
-      "A": "#d99a1a"
-    },
-    "wingPalette": {},
-    "footPalette": {},
-    "overlayPalette": {
-      "G": "#ffe04a"
-    },
-    "alpha": 1,
-    "bodyOverlay": null,
-    "topOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "................GG........",
-      "...............GG.........",
-      "...............GG.........",
-      "..............GGGG........",
-      "..............GG..........",
-      ".............GG...........",
-      "..............G...........",
-      ".............G............",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "business": {
-    "name": "Босс пруда",
-    "color": "#e8b84a",
-    "tag": "Деловой стиль · ×4",
-    "desc": "Деловой костюм и шляпа: ×4 очка за каждого съеденного червячка. Викторина считается как обычно.",
-    "palette": {},
-    "wingPalette": {
-      "W": "#2b3b5e",
-      "M": "#17243d",
-      "O": "#101827"
-    },
-    "footPalette": {},
-    "overlayPalette": {
-      "N": "#22314f",
-      "n": "#141d33",
-      "H": "#3a4f78",
-      "W": "#f5f2e6",
-      "T": "#c7392f",
-      "G": "#e8b84a",
-      "h": "#465f8f",
-      "K": "#1c1a22",
-      "k": "#45414f"
-    },
-    "alpha": 1,
-    "bodyOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........HHhW............",
-      ".........HhhWWT...........",
-      ".........HHhhWTW..........",
-      ".........NNNhhWTn.........",
-      "........NNNNNhhTW.........",
-      "........NNNNNNNTWn........",
-      "......NNNNNNNNNNTn........",
-      "......NNNNNNNNNNnnn.......",
-      ".......nnnnnnnnnnnn.......",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ],
-    "topOverlay": [
-      "..........kkkKK...........",
-      ".........kkkKKKK..........",
-      "........KkkkKKKKK.........",
-      "........GGGGGGGGG.........",
-      ".......KKKKKKKKKKK........",
-      "......KKkkkKKKkkkKK.......",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "cosmo": {
-    "name": "Космонавт",
-    "color": "#3d8fd6",
-    "tag": "Невесомость · хвост ×0,5",
-    "desc": "Невесомость: хвост растёт вдвое медленнее — каждый второй червяк не удлиняет его.",
-    "palette": {},
-    "wingPalette": {
-      "W": "#f4f8fc",
-      "M": "#c2cfdb",
-      "O": "#5d7387"
-    },
-    "footPalette": {
-      "F": "#e9eff5",
-      "A": "#9fb0c0"
-    },
-    "overlayPalette": {
-      "W": "#eef3f8",
-      "s": "#c6d2de",
-      "h": "#ffffff",
-      "B": "#3d8fd6",
-      "d": "#2c3a4a",
-      "T": "#59d98a",
-      "B2": "#59b8ff",
-      "O2": "#ff7a2e",
-      "C": "#9fdcf2",
-      "H": "#ffffff"
-    },
-    "alpha": 1,
-    "bodyOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........hhhWW............",
-      "..........BBBB............",
-      ".........hhhWWW...........",
-      ".........WWO2O2O2WW..........",
-      ".........WWWWdTB2d.........",
-      "........WWWWWdB2Td.........",
-      ".......WWWWWWWWWO2O2........",
-      "......WWWWWWWWWWWs........",
-      "......WWWWWWWWWWWss.......",
-      ".......ssssssssssss.......",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ],
-    "topOverlay": [
-      "..........................",
-      "..........BCCCB...........",
-      "........BHHCCHHCB.........",
-      ".......CHC......CB........",
-      "......BHC........C........",
-      "......CH.........HB.......",
-      ".....BHC..........C.......",
-      ".....BH...........C.......",
-      ".....BH...........C.......",
-      ".....BCC..........C.......",
-      "......C..........HB.......",
-      "......BC.........C........",
-      ".......BH......HCB........",
-      "........BCHHHHCC..........",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "ninja": {
-    "name": "Ниндзя",
-    "color": "#c8302c",
-    "tag": "Тень пруда · чистка хвоста",
-    "desc": "Тень пруда: каждые 3 съеденных червяка сами убирают 1 кучку из хвоста.",
-    "palette": {
-      "O": "#141821",
-      "Y": "#262c3a",
-      "L": "#3a4255",
-      "H": "#4b556d",
-      "S": "#1a1f2a",
-      "D": "#10141c",
-      "B": "#ff9a2e",
-      "R": "#e76a13",
-      "E": "#fffdf4",
-      "P": "#0b0d12",
-      "W": "#394052",
-      "M": "#232835",
-      "F": "#2d3444",
-      "A": "#1b202c"
-    },
-    "wingPalette": {},
-    "footPalette": {},
-    "overlayPalette": {
-      "K": "#e0b08a",
-      "E": "#ffffff",
-      "P": "#0b0d12",
-      "R": "#c8302c",
-      "r": "#8e1e1e",
-      "W": "#d9d4c4"
-    },
-    "alpha": 1,
-    "bodyOverlay": null,
-    "topOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "......rRRRRRRRRR..........",
-      "....Rr.r..KEEK............",
-      "...Rrrr...KEPK............",
-      "..Rrr.....................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".......WWWWWRRRWWW........",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "bee": {
-    "name": "Пчела",
-    "color": "#ffcf3a",
-    "tag": "Медонос · +30 за 3-го",
-    "desc": "Медонос: каждый 3-й червяк приносит +30 бонусных очков.",
-    "palette": {},
-    "wingPalette": {
-      "W": "#e6f8ff",
-      "M": "#a9dff4",
-      "O": "#3d5f78"
-    },
-    "footPalette": {},
-    "overlayPalette": {
-      "K": "#2b2415"
-    },
-    "alpha": 1,
-    "bodyOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........KKKKK............",
-      "..........................",
-      "..........................",
-      "..........................",
-      "...KKK...KKKKKKKK.........",
-      "..KK...........KK.........",
-      "..K.K..KK.................",
-      "......KKKKKKKKKKKK........",
-      "......KK..................",
-      ".......KKKKKKKKKKKK.......",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ],
-    "topOverlay": [
-      "..............KK..........",
-      ".......KK.....K...........",
-      "........K....K............",
-      ".........K...K............",
-      ".........K................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "KKK.......................",
-      ".K........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "king": {
-    "name": "Король пруда",
-    "color": "#ffd23f",
-    "tag": "Монарх · баффы +25%",
-    "desc": "Монарший указ: золотая лихорадка, перец, утёнок-помощник и пруд длятся на 25% дольше.",
-    "palette": {},
-    "wingPalette": {
-      "W": "#ffd23f",
-      "M": "#d59a1e",
-      "O": "#7a4a12"
-    },
-    "footPalette": {},
-    "overlayPalette": {
-      "R": "#a51f2f",
-      "r": "#6f1220",
-      "A": "#d9404f",
-      "E": "#fffaf0",
-      "G": "#ffd23f",
-      "g": "#c98a16",
-      "H": "#fff2a0",
-      "B": "#3d7bd9"
-    },
-    "alpha": 1,
-    "bodyOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........ARRRR............",
-      "..........RRRR............",
-      ".........ARRRRR...........",
-      ".........RRRRRE...........",
-      "....RE...RRERRR...........",
-      "...rR...RRRRRRR...........",
-      ".......RRRRRRRR...........",
-      "......RRERRRRRRREG........",
-      "......RRRRRRERRRRGE.......",
-      ".......rrrrrrrrGGrr.......",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ],
-    "topOverlay": [
-      "........GG.GG.GG..........",
-      "........G.H.HG.G..........",
-      "........GBGRRGBG..........",
-      "........gBgRgBRg..........",
-      "........GGHGGHGG..........",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........GGG.............",
-      "..........GG..............",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "ghost": {
-    "name": "Призрак",
-    "color": "#c4a7ff",
-    "tag": "Сквозь помёт · раз в 9 с",
-    "desc": "Раз в 9 секунд утка пролетает сквозь кучку помёта, размазывая её. Полупрозрачный и с нимбом.",
-    "palette": {
-      "O": "#587a96",
-      "Y": "#dff2ff",
-      "L": "#f7fcff",
-      "H": "#ffffff",
-      "S": "#b9d8ee",
-      "D": "#8fb6d4",
-      "B": "#ffb37a",
-      "R": "#ff9450",
-      "E": "#ffffff",
-      "P": "#1e2f45",
-      "W": "#eaf8ff",
-      "M": "#bfe0f4",
-      "F": "#cfe8f8",
-      "A": "#a7c7df"
-    },
-    "wingPalette": {},
-    "footPalette": {},
-    "overlayPalette": {
-      "G": "#ffd23f",
-      "H": "#ffffff"
-    },
-    "alpha": 0.76,
-    "bodyOverlay": null,
-    "topOverlay": [
-      "..........GHGG............",
-      ".........G....G...........",
-      ".........G....G...........",
-      "..........HGGG............",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  },
-  "pirate": {
-    "name": "Пират",
-    "color": "#b8322a",
-    "tag": "Флибустьер · бонусы +40%",
-    "desc": "Бонусы лежат на 40% дольше и дают +25 очков при подборе. Шляпа, повязка и тельняшка прилагаются.",
-    "palette": {},
-    "wingPalette": {
-      "W": "#3a2a24",
-      "M": "#241815",
-      "O": "#140d0a"
-    },
-    "footPalette": {
-      "F": "#3a2a24",
-      "A": "#1d120d"
-    },
-    "overlayPalette": {
-      "R": "#b8322a",
-      "r": "#7a1f24",
-      "W": "#f1e6cf",
-      "w": "#cbbfae",
-      "K": "#1d1b22",
-      "g": "#e8b84a",
-      "G": "#ffd23f",
-      "P": "#121018",
-      "p": "#3a3742"
-    },
-    "alpha": 1,
-    "bodyOverlay": [
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........WWWWWW...........",
-      ".........RRRRRRR..........",
-      ".........WWWWWWWW.........",
-      "........RRRRRRRRr.........",
-      "........WWWWWWWWWw........",
-      "......RRRRRRRRRRrr........",
-      "......WWKKKKGGGKKww.......",
-      ".......rrrrrrrrrrrr.......",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ],
-    "topOverlay": [
-      "..........................",
-      "........K.KWKKW.K.........",
-      "......KK.KKKWKWK.K.K......",
-      ".....K.ggKKKWWKgggK.......",
-      "......KgKKKKKKKKKgK.......",
-      "........RRRRRRRR..........",
-      ".......P..ppPP............",
-      "..........PPP.............",
-      "..........................",
-      "..........................",
-      ".......G..................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      "..........................",
-      ".........................."
-    ]
-  }
-};
-  const COSTUME_BY_ID = Object.create(null);
-  for (let ci = 0; ci < COSTUME_ORDER.length; ci++) {
-    const cid = COSTUME_ORDER[ci];
-    COSTUME_BY_ID[cid] = COSTUME_DEFS[cid];
-    COSTUME_BY_ID[cid].id = cid;
-  }
-
-  /* ============================================================
      СБОРКА ПИКСЕЛЬНЫХ СПРАЙТОВ НА OFFSCREEN-CANVAS
      ============================================================ */
   const sprites = {};
@@ -3746,12 +2186,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     return c;
   }
 
-  function buildDuckFrames(costumeId) {
-    const cdef = costumeId ? COSTUME_BY_ID[costumeId] : null;
-    const basePal = Object.assign({}, PAL_DUCK, cdef ? cdef.palette : null);
-    const wingPal = Object.assign({}, basePal, cdef ? cdef.wingPalette : null);
-    const footPal = Object.assign({}, basePal, cdef ? cdef.footPalette : null);
-    const overlayPal = cdef ? cdef.overlayPalette : null;
+  function buildDuckFrames() {
     const frames = [];
     for (let wing = 0; wing < 3; wing++) {
       frames[wing] = [];
@@ -3759,13 +2194,11 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
         const c = makeCanvas(CELL, CELL);
         const ctx = c.getContext('2d');
         const pos = foot === 0 ? [[4, 21], [15, 21]] : [[5, 21], [14, 22]];
-        drawMatrix(ctx, DUCK_FOOT, footPal, pos[0][0], pos[0][1]);
-        drawMatrix(ctx, DUCK_FOOT, footPal, pos[1][0], pos[1][1]);
-        drawMatrix(ctx, DUCK_BODY, basePal, 1, 1);
-        if (cdef && cdef.bodyOverlay) drawMatrix(ctx, cdef.bodyOverlay, overlayPal, 1, 1);
+        drawMatrix(ctx, DUCK_FOOT, PAL_DUCK, pos[0][0], pos[0][1]);
+        drawMatrix(ctx, DUCK_FOOT, PAL_DUCK, pos[1][0], pos[1][1]);
+        drawMatrix(ctx, DUCK_BODY, PAL_DUCK, 1, 1);
         const w = DUCK_WINGS[wing];
-        drawMatrix(ctx, w.rows, wingPal, 7, w.oy);
-        if (cdef && cdef.topOverlay) drawMatrix(ctx, cdef.topOverlay, overlayPal, 1, 1);
+        drawMatrix(ctx, w.rows, PAL_DUCK, 7, w.oy);
         frames[wing][foot] = c;
       }
     }
@@ -3953,152 +2386,17 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     return c;
   }
 
-  function drawPixelLily(ctx, cx, cy, rx, ry, flower, bud, rng) {
-    const cols = { d: '#1d6855', m: '#2e8b63', l: '#58ba78', h: '#9be39c', f: '#fff6df', p: '#ffa9c9', y: '#ffe36e', o: '#ff9a3c' };
-    for (let y = Math.floor(cy - ry - 1); y <= Math.ceil(cy + ry + 1); y++) {
-      for (let x = Math.floor(cx - rx - 1); x <= Math.ceil(cx + rx + 1); x++) {
-        if (x < 0 || y < 0 || x >= W || y >= H) continue;
-        const dx = (x - cx) / rx;
-        const dy = (y - cy) / ry;
-        const rr = dx * dx + dy * dy;
-        if (rr > 1.0) continue;
-        // клиновидный вырез листа
-        const ang = Math.atan2(dy, dx);
-        if (Math.abs(ang) < 0.36) continue;
-        let ch = 'm';
-        if (rr > 0.82) ch = 'd';
-        else if (rr > 0.58) ch = (dx + dy < -0.25) ? 'l' : 'm';
-        else if (dx + dy < -0.52) ch = 'h';
-        // прожилки
-        if (Math.abs(Math.sin(ang * 4)) < 0.09 && rr > 0.25 && rr < 0.86 && ch !== 'h') ch = 'd';
-        ctx.fillStyle = cols[ch];
-        ctx.fillRect(x, y, 1, 1);
-      }
-    }
-    if (flower) {
-      const fx = Math.round(cx - rx * 0.25);
-      const fy = Math.round(cy - ry * 0.25);
-      const petals = [[0, -4], [-4, -1], [4, -1], [-3, 3], [3, 3], [0, 4]];
-      for (let i = 0; i < petals.length; i++) {
-        ctx.fillStyle = i % 2 === 0 ? '#fff8ea' : '#ffd1e2';
-        ctx.fillRect(fx + petals[i][0] - 1, fy + petals[i][1] - 1, 3, 3);
-      }
-      ctx.fillStyle = '#ffe36e';
-      ctx.fillRect(fx - 1, fy - 1, 3, 3);
-      ctx.fillStyle = '#ffb23e';
-      ctx.fillRect(fx, fy, 1, 1);
-    } else if (bud) {
-      const fx = Math.round(cx + rx * 0.2);
-      const fy = Math.round(cy - ry * 0.35);
-      ctx.fillStyle = '#ffe36e';
-      ctx.fillRect(fx - 2, fy - 2, 5, 5);
-      ctx.fillStyle = '#ff9a3c';
-      ctx.fillRect(fx - 1, fy - 1, 3, 3);
-      ctx.fillStyle = '#fff3c0';
-      ctx.fillRect(fx, fy, 1, 1);
-    }
-  }
-
-  function buildWaterBackground() {
-    const c = makeCanvas(W, H);
-    const ctx = c.getContext('2d');
-    const rng = mulberry32(424242);
-    const shades = ['#2b8fae', '#3099b8', '#2a88a8', '#35a0bd'];
-    for (let y = 0; y < ROWS; y++) {
-      for (let x = 0; x < COLS; x++) {
-        const h = (x * 11 + y * 7 + ((x * y + 5) % 6) + ((x + y) % 2) * 2) % shades.length;
-        ctx.fillStyle = shades[h];
-        ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
-        if ((x + y) % 2 === 0) {
-          ctx.fillStyle = 'rgba(255,255,255,.035)';
-          ctx.fillRect(x * CELL, y * CELL, CELL, CELL);
-        }
-      }
-    }
-    const grad = ctx.createLinearGradient(0, 0, 0, H);
-    grad.addColorStop(0, 'rgba(170,248,240,.22)');
-    grad.addColorStop(0.45, 'rgba(70,200,215,.05)');
-    grad.addColorStop(1, 'rgba(6,58,108,.26)');
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, W, H);
-    const pools = [[W * 0.18, H * 0.22, 150], [W * 0.72, H * 0.36, 180], [W * 0.44, H * 0.78, 160]];
-    for (let i = 0; i < pools.length; i++) {
-      const p = pools[i];
-      const g = ctx.createRadialGradient(p[0], p[1], 0, p[0], p[1], p[2]);
-      g.addColorStop(0, 'rgba(200,255,250,.16)');
-      g.addColorStop(1, 'rgba(200,255,250,0)');
-      ctx.fillStyle = g;
-      ctx.beginPath();
-      ctx.arc(p[0], p[1], p[2], 0, TAU);
-      ctx.fill();
-    }
-    // статичные пиксельные волны и блики
-    const waveCount = Math.max(46, Math.floor((W * H) / 2300));
-    for (let i = 0; i < waveCount; i++) {
-      const x = Math.floor(rng() * (W - 20)) + 2;
-      const y = Math.floor(rng() * (H - 8)) + 4;
-      const len = 6 + Math.floor(rng() * 16);
-      const light = rng() < 0.62;
-      ctx.fillStyle = light ? 'rgba(190,248,255,.24)' : 'rgba(12,74,112,.25)';
-      ctx.fillRect(x, y, len, 2);
-      ctx.fillRect(x + 3, y + 3, Math.max(3, len - 6), 1);
-      if (light && rng() < 0.3) {
-        ctx.fillStyle = 'rgba(240,255,255,.3)';
-        ctx.fillRect(x + 4, y, 3, 1);
-      }
-    }
-    // пузырьки
-    for (let i = 0; i < Math.floor(W * H / 7000) + 6; i++) {
-      const x = 10 + Math.floor(rng() * (W - 20));
-      const y = 10 + Math.floor(rng() * (H - 20));
-      ctx.fillStyle = 'rgba(220,252,255,.34)';
-      ctx.fillRect(x, y, 2, 2);
-      ctx.fillRect(x - 1, y + 2, 4, 1);
-      ctx.fillStyle = 'rgba(235,254,255,.5)';
-      ctx.fillRect(x, y, 1, 1);
-    }
-    // кувшинки
-    const pads = Math.max(7, Math.floor((COLS * ROWS) / 58));
-    for (let i = 0; i < pads; i++) {
-      const rx = 10 + Math.floor(rng() * 9);
-      const ry = Math.max(6, Math.round(rx * (0.55 + rng() * 0.22)));
-      const cx = rx + 8 + Math.floor(rng() * Math.max(1, W - rx * 2 - 16));
-      const cy = ry + 8 + Math.floor(rng() * Math.max(1, H - ry * 2 - 16));
-      drawPixelLily(ctx, cx, cy, rx, ry, rng() < 0.34, rng() < 0.28, rng);
-    }
-    return c;
-  }
-
-  function makeGlowSprite(size, stops) {
-    const c = makeCanvas(size, size);
-    const ctx = c.getContext('2d');
-    const r = size / 2;
-    const g = ctx.createRadialGradient(r, r, 1, r, r, r);
-    for (let i = 0; i < stops.length; i++) g.addColorStop(stops[i][0], stops[i][1]);
-    ctx.fillStyle = g;
-    ctx.beginPath();
-    ctx.arc(r, r, r, 0, TAU);
-    ctx.fill();
-    return c;
-  }
-
   function buildSprites() {
     sprites.bg = buildBackground();
-    sprites.waterBg = buildWaterBackground();
-    sprites.poop = matrixSprite(POOP_MATRIX, PAL_POOP, 0, 0);
-    sprites.smear = matrixSprite(SMEAR_MATRIX, PAL_POOP, 0, 0);
+    sprites.poop = matrixSprite(POOP_MATRIX, PAL_POOP, 2, 2);
+    sprites.smear = matrixSprite(SMEAR_MATRIX, PAL_POOP, 2, 5);
     sprites.worm = buildWormFrames(PAL_WORM);
     sprites.wormGold = buildWormFrames(PAL_WORM_GOLD);
     sprites.trowel = matrixSprite(TROWEL_MATRIX, PAL_TROWEL, 3, 3);
     sprites.bread = matrixSprite(BREAD_MATRIX, PAL_BREAD, 3, 6);
     sprites.chili = matrixSprite(CHILI_MATRIX, PAL_CHILI, 7, 4);
     sprites.helper = buildHelperFrames();
-    sprites.duck = buildDuckFrames(null);
-    sprites.duckCostumes = {};
-    for (let i = 0; i < COSTUME_ORDER.length; i++) {
-      const id = COSTUME_ORDER[i];
-      sprites.duckCostumes[id] = buildDuckFrames(id);
-    }
+    sprites.duck = buildDuckFrames();
 
     function iconFrom(sprite) {
       const c = makeCanvas(56, 56);
@@ -4114,30 +2412,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       chili: iconFrom(sprites.chili),
       helper: iconFrom(sprites.helper[0])
     };
-    sprites.costumeIcons = {};
-    for (let i = 0; i < COSTUME_ORDER.length; i++) {
-      const id = COSTUME_ORDER[i];
-      sprites.costumeIcons[id] = iconFrom(sprites.duckCostumes[id][1][0]);
-    }
-    sprites.duckIcon = iconFrom(sprites.duck[1][0]);
-
-    // Кэшированные тени и свечения: вместо создания градиентов каждый кадр
-    const sh = makeCanvas(32, 16);
-    const shx = sh.getContext('2d');
-    shx.fillStyle = 'rgba(20,52,16,.26)';
-    shx.beginPath(); shx.ellipse(16, 8, 15, 7, 0, 0, TAU); shx.fill();
-    shx.fillStyle = 'rgba(20,52,16,.18)';
-    shx.beginPath(); shx.ellipse(16, 8, 10, 4.6, 0, 0, TAU); shx.fill();
-    sprites.shadow = sh;
-    sprites.glowGold = makeGlowSprite(64, [[0, 'rgba(255,236,120,1)'], [0.55, 'rgba(255,206,60,.38)'], [1, 'rgba(255,196,40,0)']]);
-    sprites.glowChili = makeGlowSprite(64, [[0, 'rgba(255,118,52,1)'], [0.55, 'rgba(255,90,36,.32)'], [1, 'rgba(255,86,32,0)']]);
-    sprites.glowCyan = makeGlowSprite(64, [[0, 'rgba(190,246,255,.95)'], [0.55, 'rgba(110,220,255,.36)'], [1, 'rgba(70,190,255,0)']]);
-    sprites.glowViolet = makeGlowSprite(64, [[0, 'rgba(205,225,255,.85)'], [0.6, 'rgba(180,200,255,.3)'], [1, 'rgba(160,200,255,0)']]);
-    sprites.glowTrowel = makeGlowSprite(64, [[0, 'rgba(214,236,255,.8)'], [1, 'rgba(214,236,255,0)']]);
-    sprites.glowBread = makeGlowSprite(64, [[0, 'rgba(255,210,120,.8)'], [1, 'rgba(255,210,120,0)']]);
-    sprites.glowChiliItem = makeGlowSprite(64, [[0, 'rgba(255,100,55,.8)'], [1, 'rgba(255,100,55,0)']]);
-    sprites.glowHelper = makeGlowSprite(64, [[0, 'rgba(255,244,160,.9)'], [0.6, 'rgba(255,238,130,.34)'], [1, 'rgba(255,236,120,0)']]);
-    sprites.glowWormGold = makeGlowSprite(64, [[0, 'rgba(255,228,96,.9)'], [1, 'rgba(255,214,60,0)']]);
   }
 
   /* ============================================================
@@ -4351,81 +2625,11 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     }
   }
 
-  function sfxCountdownBeep(n) {
-    const f = n <= 1 ? 880 : 660;
-    tone({ freq: f, type: 'square', dur: 0.11, vol: 0.07, hold: 0.05 });
-    tone({ freq: f / 2, type: 'triangle', dur: 0.13, vol: 0.055 });
-  }
-
-  function sfxCountdownGo() {
-    const notes = [523.25, 783.99, 1046.5];
-    for (let i = 0; i < notes.length; i++) {
-      tone({ freq: notes[i], type: 'square', start: i * 0.055, dur: 0.16, vol: 0.06 });
-      tone({ freq: notes[i] * 2, type: 'triangle', start: i * 0.055, dur: 0.16, vol: 0.03 });
-    }
-  }
-
-  function sfxCostumeOpen() {
-    const notes = [392, 523.25, 659.25, 783.99, 1046.5];
-    for (let i = 0; i < notes.length; i++) {
-      tone({ freq: notes[i], type: 'triangle', start: i * 0.06, dur: 0.18, vol: 0.055 });
-      tone({ freq: notes[i] * 1.5, type: 'square', start: i * 0.06 + 0.02, dur: 0.09, vol: 0.018 });
-    }
-    noise({ dur: 0.18, freq: 5200, vol: 0.026, filterType: 'highpass' });
-  }
-
-  function sfxCostumePick() {
-    tone({ freq: 783.99, endFreq: 1046.5, type: 'square', dur: 0.11, vol: 0.06 });
-    tone({ freq: 1046.5, endFreq: 1318.5, type: 'triangle', start: 0.08, dur: 0.16, vol: 0.06 });
-    noise({ start: 0.02, dur: 0.16, freq: 1800, endFreq: 6200, vol: 0.05, filterType: 'bandpass', q: 1.4 });
-  }
-
-  function sfxPondStart() {
-    noise({ dur: 0.55, freq: 520, endFreq: 2600, vol: 0.11, filterType: 'bandpass', q: 1.1 });
-    const notes = [392, 523.25, 659.25, 783.99, 1046.5];
-    for (let i = 0; i < notes.length; i++) {
-      tone({ freq: notes[i], endFreq: notes[i] * 1.12, type: 'triangle', start: 0.04 + i * 0.055, dur: 0.16, vol: 0.045 });
-    }
-    for (let i = 0; i < 3; i++) {
-      tone({ freq: 210 + i * 70, endFreq: 420 + i * 90, type: 'sine', start: 0.24 + i * 0.09, dur: 0.12, vol: 0.055 });
-    }
-  }
-
-  function sfxPondEnd() {
-    noise({ dur: 0.4, freq: 1900, endFreq: 420, vol: 0.08, filterType: 'bandpass', q: 0.9 });
-    tone({ freq: 661, endFreq: 330, type: 'triangle', dur: 0.28, vol: 0.055 });
-    tone({ freq: 330, endFreq: 220, type: 'square', start: 0.1, dur: 0.2, vol: 0.028, filter: 900 });
-  }
-
-  function sfxGhost() {
-    noise({ dur: 0.3, freq: 900, endFreq: 3600, vol: 0.065, filterType: 'bandpass', q: 1.3 });
-    tone({ freq: 880, endFreq: 220, type: 'sine', dur: 0.32, vol: 0.07 });
-    tone({ freq: 1320, endFreq: 440, type: 'triangle', dur: 0.2, vol: 0.035 });
-  }
-
-  function sfxWarp() {
-    noise({ dur: 0.16, freq: 2600, endFreq: 900, vol: 0.045, filterType: 'bandpass', q: 1.6 });
-    tone({ freq: 760, endFreq: 1520, type: 'triangle', dur: 0.13, vol: 0.045 });
-  }
-
-  function sfxBee() {
-    tone({ freq: 230, endFreq: 170, type: 'sawtooth', dur: 0.14, vol: 0.045, filter: 900, filterEnd: 500, q: 1.2 });
-    tone({ freq: 345, endFreq: 255, type: 'square', dur: 0.1, vol: 0.02 });
-  }
-
   function updateSoundButtons() {
     const btns = document.querySelectorAll('.js-sound');
     for (let i = 0; i < btns.length; i++) {
-      const btn = btns[i];
-      btn.setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
-      if (btn.classList.contains('sound-compact')) {
-        const shortEl = btn.querySelector('.sound-short');
-        if (shortEl) shortEl.textContent = soundEnabled ? '♪' : '×';
-        btn.title = soundEnabled ? 'Звук: вкл (M)' : 'Звук: выкл (M)';
-        btn.setAttribute('aria-label', soundEnabled ? 'Выключить звук' : 'Включить звук');
-      } else {
-        btn.textContent = soundEnabled ? 'Звук: вкл' : 'Звук: выкл';
-      }
+      btns[i].textContent = soundEnabled ? 'Звук: вкл' : 'Звук: выкл';
+      btns[i].setAttribute('aria-pressed', soundEnabled ? 'true' : 'false');
     }
   }
 
@@ -4509,7 +2713,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   /* ============================================================
      СОСТОЯНИЕ ИГРЫ
      ============================================================ */
-  let gameState = 'menu'; // menu | playing | paused | quiz | costume | countdown | dying | gameover
+  let gameState = 'menu'; // menu | playing | paused | quiz | dying | gameover
   let gameTime = 0;
   let tickAcc = 0;
   let score = 0;
@@ -4530,8 +2734,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   let shield = false;
   let goldUntil = 0;
   let chiliUntil = 0;
-  let goldMax = 10;
-  let chiliMax = 7;
 
   let bonusBag = [];
   let nextBonusAt = 0;
@@ -4539,39 +2741,12 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   let nextQuizTime = 0;
   let nextQuizWorms = 5;
   let eatenSinceQuiz = 0;
-  let quizScore = 0;
 
   let particles = [];
   let floaters = [];
-  let ripples = [];
-  let electricTrail = [];
   let quizBag = [];
   let lastQuestionId = -1;
   let currentQuiz = null;
-
-  /* v0.2: костюмы, бессмертие, пруд */
-  let costume = null;
-  let costumeLevel = 0;
-  let nextCostumeScore = 90;
-  let costumeCooldownUntil = 0;
-  let currentCostumeSelect = null;
-  let countdown = null;
-  let invincibleUntil = 0;
-  const floaterCache = new Map();
-  let magnetNextAt = 0;
-  let ghostReadyAt = 0;
-  let pondActive = false;
-  let pondStart = 0;
-  let pondEnd = 0;
-  let pondMaxDuration = POND_BASE_DURATION;
-  let pondCount = 0;
-  let nextPondScore = 120;
-  let pondCooldownUntil = 0;
-  let pondMix = 0;
-  let costumeCounters = { bee: 0, ninja: 0 };
-  let helpAutoPaused = false;
-  let lastTrailAt = 0;
-  let lastIdleDraw = 0;
 
   let deathReason = '';
   let deathAt = 0;
@@ -4582,46 +2757,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   let lastFrame = performance.now();
   let hudAcc = 0;
   let unlockBound = false;
-
-  /* v0.2: адаптивная раскладка под соотношение сторон экрана */
-  let layout = {
-    phone: false, landscape: false, cols: COLS, rows: ROWS,
-    w: W, h: H, left: 0, top: 0, vw: 0, vh: 0, ratio: 0
-  };
-  let resizeRaf = 0;
-  let helpSfxAt = 0;
-
-  function costumeRequirement(n) {
-    // n — сколько костюмов уже выбрано: 90, 230, 420, 660, 950...
-    return 90 + 140 * n + 25 * n * (n - 1);
-  }
-  function pondThreshold(n) { return 120 + 90 * n + 10 * n * n; }
-  function gameplayScore() { return Math.max(0, score - quizScore); }
-  function isInvincible() { return gameTime < invincibleUntil; }
-  function hasCostume(id) { return costume === id; }
-  function buffDuration(sec) { return sec * (costume === 'king' ? 1.25 : 1); }
-
-  function isPhoneClass(vw, vh) {
-    const minDim = Math.min(vw, vh);
-    if (minDim > 600) return false;
-    let coarse = false;
-    try { coarse = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches); } catch (err) { coarse = false; }
-    if (!coarse && navigator && navigator.maxTouchPoints > 0) coarse = true;
-    return coarse || vw <= 640;
-  }
-
-  function chooseGridForAspect(aspect) {
-    if (aspect < 0.50) return { cols: 16, rows: 30 };
-    if (aspect < 0.64) return { cols: 18, rows: 30 };
-    if (aspect < 0.80) return { cols: 18, rows: 26 };
-    if (aspect < 0.95) return { cols: 20, rows: 24 };
-    if (aspect < 1.15) return { cols: 22, rows: 20 };
-    if (aspect < 1.45) return { cols: 24, rows: 18 };
-    if (aspect < 1.70) return { cols: 28, rows: 18 };
-    if (aspect < 1.95) return { cols: 32, rows: 18 };
-    if (aspect < 2.15) return { cols: 34, rows: 16 };
-    return { cols: 38, rows: 16 };
-  }
 
   const TYPE_LIFETIME = { trowel: 15, gold: 14, bread: 16, chili: 14, helper: 15 };
   const TYPE_COLORS = { trowel: '#d7e6f2', gold: '#ffd23f', bread: '#f0b05c', chili: '#ff5533', helper: '#ffe36e' };
@@ -4640,7 +2775,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     const lvl = getLevel();
     let ms = 265 - (lvl - 1) * ((265 - 88) / 11);
     if (isChili()) ms *= 0.78;
-    if (hasCostume('flash')) ms *= 0.85;
     return Math.max(64, ms);
   }
 
@@ -4740,16 +2874,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     if (particles.length > 320) particles.splice(0, particles.length - 320);
   }
 
-  function addRipple(gx, gy, maxR, lifeMs, color) {
-    const cx = (gx + 0.5) * CELL;
-    const cy = (gy + 0.5) * CELL;
-    ripples.push({
-      x: cx, y: cy, born: performance.now(), life: lifeMs || 750,
-      maxR: maxR || 26, color: color || '#d6fbff'
-    });
-    if (ripples.length > 28) ripples.shift();
-  }
-
   function updateFx(dt, now) {
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -4762,12 +2886,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     for (let i = floaters.length - 1; i >= 0; i--) {
       if (now - floaters[i].born >= floaters[i].life) floaters.splice(i, 1);
     }
-    for (let i = ripples.length - 1; i >= 0; i--) {
-      if (now - ripples[i].born >= ripples[i].life) ripples.splice(i, 1);
-    }
-    for (let i = electricTrail.length - 1; i >= 0; i--) {
-      if (now - electricTrail[i].born >= electricTrail[i].life) electricTrail.splice(i, 1);
-    }
   }
 
   function showToast(text, tone, duration) {
@@ -4777,597 +2895,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     toastTimer = setTimeout(function () {
       dom.toast.className = 'toast' + (tone ? ' ' + tone : '');
     }, duration || 1600);
-  }
-
-  /* ============================================================
-     v0.2: АДАПТИВНАЯ РАСКЛАДКА (60% ЭКРАНА НА ПК, 80% НА ТЕЛЕФОНЕ)
-     ============================================================ */
-  function syncIconElements() {
-    if (sprites.icons) {
-      const iconEls = document.querySelectorAll('[data-icon]');
-      for (let i = 0; i < iconEls.length; i++) {
-        const key = iconEls[i].getAttribute('data-icon');
-        if (sprites.icons[key]) iconEls[i].src = sprites.icons[key];
-      }
-    }
-    if (dom.pauseMascot && sprites.duckIcon) dom.pauseMascot.src = sprites.duckIcon;
-    if (dom.helpCostumes && sprites.costumeIcons) {
-      const imgs = dom.helpCostumes.querySelectorAll('img[data-costume-icon]');
-      for (let i = 0; i < imgs.length; i++) {
-        const id = imgs[i].getAttribute('data-costume-icon');
-        if (sprites.costumeIcons[id]) imgs[i].src = sprites.costumeIcons[id];
-      }
-    }
-  }
-
-  function buildHelpCostumes() {
-    if (!dom.helpCostumes) return;
-    dom.helpCostumes.innerHTML = '';
-    for (let i = 0; i < COSTUME_ORDER.length; i++) {
-      const id = COSTUME_ORDER[i];
-      const def = COSTUME_BY_ID[id];
-      const row = document.createElement('div');
-      row.className = 'help-costume';
-      const img = document.createElement('img');
-      img.alt = '';
-      img.setAttribute('data-costume-icon', id);
-      const text = document.createElement('div');
-      const b = document.createElement('b');
-      b.textContent = def.name;
-      const span = document.createElement('span');
-      span.textContent = def.desc;
-      text.appendChild(b);
-      text.appendChild(span);
-      row.appendChild(img);
-      row.appendChild(text);
-      dom.helpCostumes.appendChild(row);
-    }
-    syncIconElements();
-  }
-
-  function positionPanels() {
-    if (!dom.screenFrame || !dom.hud || !dom.controlDeck || !layout.vw) return;
-    const L = layout;
-    dom.screenFrame.style.left = L.left + 'px';
-    dom.screenFrame.style.top = L.top + 'px';
-    dom.screenFrame.style.width = L.w + 'px';
-    dom.screenFrame.style.height = L.h + 'px';
-
-    dom.hud.style.left = L.left + 'px';
-    dom.hud.style.width = L.w + 'px';
-    const hudH = dom.hud.offsetHeight || 66;
-    let hudTop = Math.round(L.top - hudH - 4);
-    if (hudTop < 4) hudTop = 4;
-    dom.hud.style.top = hudTop + 'px';
-    dom.hud.classList.toggle('hud-overlap', hudTop + hudH > L.top + 1);
-
-    dom.controlDeck.style.left = L.left + 'px';
-    dom.controlDeck.style.width = L.w + 'px';
-    dom.controlDeck.classList.toggle('deck-narrow', L.w < 780);
-    const deckH = dom.controlDeck.offsetHeight || 58;
-    const bottomSpace = L.vh - (L.top + L.h);
-    let deckTop;
-    if (bottomSpace >= deckH + 10) {
-      deckTop = L.top + L.h + Math.min(10, Math.floor((bottomSpace - deckH) / 2));
-    } else {
-      deckTop = L.vh - deckH - 4;
-    }
-    if (deckTop < 4) deckTop = 4;
-    dom.controlDeck.style.top = deckTop + 'px';
-    dom.controlDeck.classList.toggle('deck-overlap', deckTop < L.top + L.h - 1);
-  }
-
-  function fitEntitiesToGrid() {
-    const clampEntity = function (e) {
-      if (!e) return;
-      e.x = clamp(e.x, 0, COLS - 1);
-      e.y = clamp(e.y, 0, ROWS - 1);
-      if (typeof e.fromX === 'number') e.fromX = clamp(e.fromX, 0, COLS - 1);
-      if (typeof e.fromY === 'number') e.fromY = clamp(e.fromY, 0, ROWS - 1);
-    };
-    if (duck) clampEntity(duck);
-    if (duck && gameState !== 'menu' && gameState !== 'gameover' && gameState !== 'dying') {
-      const d = DIRS[dir];
-      if (!inBounds(duck.x + d.x, duck.y + d.y)) {
-        let nd = dir;
-        if (duck.x >= COLS - 1) nd = 'left';
-        if (duck.x <= 0) nd = 'right';
-        if (duck.y >= ROWS - 1) nd = 'up';
-        if (duck.y <= 0) nd = 'down';
-        dir = nd;
-        if (dir === 'left') facing = -1;
-        else if (dir === 'right') facing = 1;
-      }
-      invincibleUntil = Math.max(invincibleUntil, gameTime + INVINCIBLE_SECONDS);
-      tickAcc = 0;
-      updateBuffHud();
-    }
-    body = (body || []).filter(function (seg) { return inBounds(seg.x, seg.y); });
-    worms = (worms || []).filter(function (w) { return inBounds(w.x, w.y); });
-    bonusItems = (bonusItems || []).filter(function (it) { return inBounds(it.x, it.y); });
-    if (helper) {
-      if (!inBounds(helper.x, helper.y)) helper = null;
-      else clampEntity(helper);
-    }
-    queue = [];
-    electricTrail = [];
-    if (gameState === 'playing') ensureWorms();
-  }
-
-  function resizeGrid(cols, rows) {
-    COLS = cols;
-    ROWS = rows;
-    W = COLS * CELL;
-    H = ROWS * CELL;
-    dom.canvas.width = W;
-    dom.canvas.height = H;
-    buildSprites();
-    fitEntitiesToGrid();
-    syncIconElements();
-    updateBufferUI();
-  }
-
-  function applyLayout() {
-    const vw = Math.max(300, window.innerWidth || 1000);
-    const vh = Math.max(300, window.innerHeight || 700);
-    const phone = isPhoneClass(vw, vh);
-    const targetRatio = phone ? PHONE_AREA_RATIO : DESKTOP_AREA_RATIO;
-    const area = targetRatio * vw * vh;
-    const g = chooseGridForAspect(vw / vh);
-    const cols = g.cols;
-    const rows = g.rows;
-    const cellAspect = cols / rows;
-    let w = Math.sqrt(area * cellAspect);
-    let h = area / w;
-    const maxW = phone ? vw * 0.97 : vw * 0.94;
-    const maxH = phone ? vh * 0.90 : vh * 0.86;
-    if (w > maxW) { w = maxW; h = w / cellAspect; }
-    if (h > maxH) { h = maxH; w = h * cellAspect; }
-    w = Math.max(240, Math.floor(w));
-    h = Math.max(240, Math.floor(h));
-    const left = Math.round((vw - w) / 2);
-    const top = Math.round((vh - h) / 2);
-    layout = {
-      phone: phone, landscape: phone && vw > vh, cols: cols, rows: rows,
-      w: w, h: h, left: left, top: top, vw: vw, vh: vh,
-      ratio: (w * h) / (vw * vh), targetRatio: targetRatio, cell: w / cols
-    };
-    document.documentElement.style.setProperty('--board-w', w + 'px');
-    document.documentElement.style.setProperty('--board-h', h + 'px');
-    document.body.classList.toggle('phone-layout', phone);
-    document.body.classList.toggle('landscape-phone', layout.landscape);
-    document.body.classList.add('resizing');
-    if (cols !== COLS || rows !== ROWS || W !== cols * CELL || H !== rows * CELL) {
-      resizeGrid(cols, rows);
-    } else if (!sprites.bg) {
-      buildSprites();
-      syncIconElements();
-    }
-    dom.screen.dataset.areaRatio = Math.round(layout.ratio * 100) + '%';
-    dom.screen.dataset.grid = COLS + 'x' + ROWS;
-    positionPanels();
-    if (resizeRaf) cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(function () {
-      resizeRaf = 0;
-      document.body.classList.remove('resizing');
-      positionPanels();
-    });
-  }
-
-  function onResize() {
-    if (resizeRaf) cancelAnimationFrame(resizeRaf);
-    resizeRaf = requestAnimationFrame(function () {
-      resizeRaf = 0;
-      applyLayout();
-    });
-  }
-
-  /* ============================================================
-     v0.2: КОСТЮМЫ, ВЫБОР КОСТЮМА И ОТСЧЁТ 3-2-1
-     ============================================================ */
-  function scaleCritterTimers(factor) {
-    const lists = [worms, bonusItems];
-    for (let k = 0; k < lists.length; k++) {
-      const list = lists[k];
-      for (let i = 0; i < list.length; i++) {
-        const e = list[i];
-        if (e.nextMoveAt > gameTime) {
-          e.nextMoveAt = gameTime + Math.max(0.08, (e.nextMoveAt - gameTime) * factor);
-        }
-      }
-    }
-  }
-
-  function setCostume(id) {
-    if (id && !COSTUME_BY_ID[id]) id = null;
-    const prev = costume;
-    if (prev === id) { updateCostumeUI(); return; }
-    if (prev === 'flash' && id !== 'flash') scaleCritterTimers(1 / 2.1);
-    costume = id;
-    if (costume === 'flash') scaleCritterTimers(2.1);
-    if (costume === 'magneto') magnetNextAt = gameTime + 0.15;
-    if (costume === 'ghost') ghostReadyAt = gameTime;
-    costumeCounters.bee = 0;
-    costumeCounters.ninja = 0;
-    lastTrailAt = 0;
-    updateCostumeUI();
-    updateBuffHud();
-  }
-
-  function updateCostumeUI() {
-    if (!dom.buffCostume) return;
-    const def = costume ? COSTUME_BY_ID[costume] : null;
-    if (def) {
-      dom.buffCostume.classList.remove('hidden');
-      dom.buffCostume.style.setProperty('--costume-color', def.color);
-      if (dom.buffCostumeIcon) {
-        dom.buffCostumeIcon.src = (sprites.costumeIcons && sprites.costumeIcons[costume]) || '';
-        dom.buffCostumeIcon.alt = def.name;
-      }
-      if (dom.buffCostumeName) dom.buffCostumeName.textContent = 'КОСТЮМ: ' + def.name.toUpperCase();
-      dom.buffCostume.title = def.name + ': ' + def.desc;
-    } else {
-      dom.buffCostume.classList.add('hidden');
-      if (dom.buffCostumeName) dom.buffCostumeName.textContent = 'Костюм';
-    }
-  }
-
-  function renderCostumeOptions(options) {
-    dom.costumeOptions.innerHTML = '';
-    for (let i = 0; i < options.length; i++) {
-      const id = options[i];
-      const def = COSTUME_BY_ID[id];
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'costume-option';
-      btn.dataset.costume = id;
-      btn.style.setProperty('--costume-color', def.color);
-      const art = document.createElement('span');
-      art.className = 'costume-art';
-      const img = document.createElement('img');
-      img.alt = '';
-      img.src = (sprites.costumeIcons && sprites.costumeIcons[id]) || '';
-      art.appendChild(img);
-      const text = document.createElement('span');
-      text.className = 'costume-text';
-      const name = document.createElement('b');
-      name.className = 'costume-name';
-      name.textContent = def.name;
-      const desc = document.createElement('span');
-      desc.className = 'costume-desc';
-      desc.textContent = def.desc;
-      text.appendChild(name);
-      text.appendChild(desc);
-      if (def.tag) {
-        const tag = document.createElement('span');
-        tag.className = 'costume-tag';
-        tag.textContent = def.tag;
-        text.appendChild(tag);
-      }
-      const kbd = document.createElement('kbd');
-      kbd.textContent = String(i + 1);
-      btn.appendChild(art);
-      btn.appendChild(text);
-      btn.appendChild(kbd);
-      btn.addEventListener('click', function () { chooseCostume(id, false); });
-      dom.costumeOptions.appendChild(btn);
-    }
-  }
-
-  function openCostumeSelect() {
-    if (gameState !== 'playing' || currentCostumeSelect) return;
-    gameState = 'costume';
-    queue = [];
-    updateBufferUI();
-    const pool = [];
-    for (let i = 0; i < COSTUME_ORDER.length; i++) {
-      if (COSTUME_ORDER[i] !== costume) pool.push(COSTUME_ORDER[i]);
-    }
-    shuffle(pool);
-    let options = pool.slice(0, 3);
-    if (options.length < 3) {
-      for (let i = 0; i < COSTUME_ORDER.length && options.length < 3; i++) {
-        if (options.indexOf(COSTUME_ORDER[i]) < 0) options.push(COSTUME_ORDER[i]);
-      }
-    }
-    const now = performance.now();
-    currentCostumeSelect = {
-      options: options.slice(), startedAt: now, deadline: now + COSTUME_SELECT_MS,
-      resolved: false, selected: null, auto: false
-    };
-    renderCostumeOptions(options);
-    dom.costumeCard.classList.remove('correct', 'bad');
-    dom.costumeTimer.classList.remove('low');
-    dom.costumeTimerFill.style.width = '100%';
-    dom.costumeTimerText.textContent = '20,0 с';
-    updateHudNumbers();
-    updateBuffHud();
-    hideAllOverlays();
-    showOverlay(dom.costumeModal);
-    sfxCostumeOpen();
-    setTimeout(function () {
-      if (gameState === 'costume' && currentCostumeSelect && !currentCostumeSelect.resolved) {
-        const first = dom.costumeOptions.querySelector('.costume-option');
-        if (first) { try { first.focus({ preventScroll: true }); } catch (err) { /* ignore */ } }
-      }
-    }, 90);
-  }
-
-  function chooseCostume(id, auto) {
-    if (gameState !== 'costume' || !currentCostumeSelect || currentCostumeSelect.resolved) return;
-    if (!COSTUME_BY_ID[id]) return;
-    currentCostumeSelect.resolved = true;
-    currentCostumeSelect.selected = id;
-    currentCostumeSelect.auto = !!auto;
-    const btns = dom.costumeOptions.querySelectorAll('.costume-option');
-    for (let i = 0; i < btns.length; i++) {
-      btns[i].disabled = true;
-      if (btns[i].dataset.costume === id) btns[i].classList.add('picked');
-      else btns[i].classList.add('dimmed');
-    }
-    dom.costumeTimerFill.style.width = '100%';
-    dom.costumeTimer.classList.remove('low');
-    dom.costumeTimerText.textContent = auto ? 'авто' : 'надето!';
-    setCostume(id);
-    if (auto) sfxBonus(); else sfxCostumePick();
-    setTimeout(function () { finishCostumeSelect(); }, auto ? 180 : 300);
-  }
-
-  function finishCostumeSelect() {
-    if (gameState !== 'costume' || !currentCostumeSelect || !currentCostumeSelect.resolved) return;
-    const chosen = currentCostumeSelect.selected;
-    const auto = currentCostumeSelect.auto;
-    currentCostumeSelect = null;
-    costumeLevel++;
-    nextCostumeScore = gameplayScore() + costumeRequirement(costumeLevel);
-    costumeCooldownUntil = gameTime + 5;
-    hideOverlay(dom.costumeModal);
-    updateHudNumbers();
-    startCountdown('costume', chosen, auto);
-  }
-
-  function updateCostumeTimer(now) {
-    if (gameState !== 'costume' || !currentCostumeSelect || currentCostumeSelect.resolved) return;
-    const left = Math.max(0, currentCostumeSelect.deadline - now);
-    dom.costumeTimerFill.style.width = (left / COSTUME_SELECT_MS * 100).toFixed(1) + '%';
-    dom.costumeTimerText.textContent = (left / 1000).toFixed(1).replace('.', ',') + ' с';
-    dom.costumeTimer.classList.toggle('low', left < 5000);
-    if (left <= 0) chooseCostume(currentCostumeSelect.options[0], true);
-  }
-
-  function startCountdown(from, costumeId, auto) {
-    if (countdown) return;
-    const now = performance.now();
-    countdown = {
-      from: from, startedAt: now, endsAt: now + COUNTDOWN_SECONDS * 1000,
-      lastShown: 0, costumeId: costumeId || null, auto: !!auto
-    };
-    gameState = 'countdown';
-    queue = [];
-    updateBufferUI();
-    const def = costumeId ? COSTUME_BY_ID[costumeId] : null;
-    if (def && from === 'costume') {
-      dom.countdownCostume.classList.add('show');
-      dom.countdownCostumeIcon.src = (sprites.costumeIcons && sprites.costumeIcons[costumeId]) || '';
-      dom.countdownCostumeName.textContent = auto ? ('Автовыбор: ' + def.name) : def.name;
-      dom.countdownLabel.textContent = 'Костюм надет!';
-    } else {
-      dom.countdownCostume.classList.remove('show');
-      dom.countdownLabel.textContent = 'Ответ принят!';
-    }
-    hideAllOverlays();
-    showOverlay(dom.countdownOverlay);
-    updateCountdown(now);
-    updateBuffHud();
-  }
-
-  function updateCountdown(now) {
-    if (gameState !== 'countdown' || !countdown) return;
-    const leftMs = countdown.endsAt - now;
-    const n = Math.max(1, Math.ceil(leftMs / 1000));
-    if (n !== countdown.lastShown) {
-      countdown.lastShown = n;
-      dom.countdownNumber.textContent = String(n);
-      dom.countdownNumber.classList.remove('pop');
-      void dom.countdownNumber.offsetWidth;
-      dom.countdownNumber.classList.add('pop');
-      if (leftMs > 0) sfxCountdownBeep(n);
-    }
-    if (leftMs <= 0) finishCountdown();
-  }
-
-  function finishCountdown() {
-    if (!countdown) return;
-    const info = countdown;
-    countdown = null;
-    hideOverlay(dom.countdownOverlay);
-    gameState = 'playing';
-    lastFrame = performance.now();
-    tickAcc = 0;
-    invincibleUntil = gameTime + INVINCIBLE_SECONDS;
-    if (info.from === 'quiz') {
-      nextQuizTime = gameTime + rand(78, 100);
-      nextQuizWorms = randInt(10, 14);
-      eatenSinceQuiz = 0;
-    }
-    sfxCountdownGo();
-    addRipple(duck.x, duck.y, 34, 750, '#ffe36e');
-    const c = cellCenter(duck.x, duck.y);
-    burstPx(c.x, c.y, ['#ffe36e', '#ffffff', '#bfe9ff', '#9ff0ff'], 16, 65, 0.75);
-    addFloater(duck.x, duck.y, 'БЕССМЕРТИЕ ' + INVINCIBLE_SECONDS + 'с', '#dffaff', 13, 1300);
-    showToast(info.from === 'quiz' ? 'Ответ принят! 3… 2… 1… Погнали! 2 секунды бессмертия' : 'Костюм надет! 3… 2… 1… Погнали! 2 секунды бессмертия', 'gold', 2100);
-    updateHudNumbers();
-    updateBuffHud();
-  }
-
-  /* ============================================================
-     v0.2: ПРУД-СОБЫТИЕ
-     ============================================================ */
-  function startPond() {
-    if (pondActive || gameState !== 'playing') return;
-    pondActive = true;
-    pondStart = gameTime;
-    pondMaxDuration = buffDuration(POND_BASE_DURATION);
-    pondEnd = gameTime + pondMaxDuration;
-    pondCount++;
-    nextPondScore = pondThreshold(pondCount);
-    showToast('ПРУД! Забор исчез: плыви с любого края — вынырнешь с противоположного!', 'water', 2800);
-    addFloater(duck.x, duck.y, 'ПРУД!', '#d6fbff', 17, 1300);
-    addRipple(duck.x, duck.y, 44, 900, '#d6fbff');
-    const c = cellCenter(duck.x, duck.y);
-    burstPx(c.x, c.y, ['#bff6ff', '#7fe0ff', '#ffffff', '#4fc3e8'], 24, 85, 0.9);
-    sfxPondStart();
-    updateHudNumbers();
-    updateBuffHud();
-  }
-
-  function updatePond() {
-    if (pondActive && gameTime >= pondEnd) {
-      pondActive = false;
-      pondCooldownUntil = gameTime + 6;
-      showToast('Пруд обмелел — снова солнечная полянка!', 'green', 1900);
-      addFloater(duck.x, duck.y, 'ПОЛЯНКА!', '#eaffb0', 15, 1200);
-      addRipple(duck.x, duck.y, 36, 800, '#d6fbff');
-      const c = cellCenter(duck.x, duck.y);
-      burstPx(c.x, c.y, ['#bff6ff', '#7fe0ff', '#ffffff', '#9fe8a0'], 18, 65, 0.75);
-      sfxPondEnd();
-      updateBuffHud();
-    }
-  }
-
-  function updatePondVisual(dt) {
-    const target = pondActive ? 1 : 0;
-    const step = dt / 0.55;
-    if (pondMix < target) pondMix = Math.min(target, pondMix + step);
-    else if (pondMix > target) pondMix = Math.max(target, pondMix - step);
-  }
-
-  /* ============================================================
-     v0.2: МАГНИТ, ЭЛЕКТРИЧЕСКИЙ ШЛЕЙФ, ТРИГГЕРЫ
-     ============================================================ */
-  function cellDist2(ax, ay, bx, by) {
-    const dx = ax - bx;
-    const dy = ay - by;
-    return dx * dx + dy * dy;
-  }
-
-  function magnetPullOne(mover, maxDist2) {
-    const dx = duck.x - mover.x;
-    const dy = duck.y - mover.y;
-    const dist2 = dx * dx + dy * dy;
-    if (dist2 === 0 || dist2 > maxDist2) return false;
-    const stepX = dx === 0 ? 0 : (dx > 0 ? 1 : -1);
-    const stepY = dy === 0 ? 0 : (dy > 0 ? 1 : -1);
-    const tries = [];
-    if (Math.abs(dx) >= Math.abs(dy)) {
-      if (stepX) tries.push([stepX, 0]);
-      if (stepY) tries.push([0, stepY]);
-    } else {
-      if (stepY) tries.push([0, stepY]);
-      if (stepX) tries.push([stepX, 0]);
-    }
-    for (let i = 0; i < tries.length; i++) {
-      const nx = mover.x + tries[i][0];
-      const ny = mover.y + tries[i][1];
-      if (!inBounds(nx, ny)) continue;
-      if (!isFreeForCritter(nx, ny, mover)) continue;
-      mover.fromX = mover.x;
-      mover.fromY = mover.y;
-      mover.x = nx;
-      mover.y = ny;
-      mover.dir = tries[i][0] < 0 ? 'left' : (tries[i][0] > 0 ? 'right' : (tries[i][1] < 0 ? 'up' : 'down'));
-      mover.moveStart = gameTime;
-      mover.moveDuration = 0.22;
-      const slow = (costume === 'flash') ? 2.1 : 1;
-      mover.nextMoveAt = gameTime + Math.max(0.25, ((mover.stepMs || 1000) / 1000) * slow * 0.82);
-      return true;
-    }
-    return false;
-  }
-
-  function updateMagnet() {
-    if (costume !== 'magneto' || gameState !== 'playing') return;
-    if (gameTime < magnetNextAt) return;
-    magnetNextAt = gameTime + MAGNET_PERIOD;
-    const max2 = MAGNET_RADIUS * MAGNET_RADIUS;
-    const list = [];
-    for (let i = 0; i < worms.length; i++) list.push(worms[i]);
-    for (let i = 0; i < bonusItems.length; i++) list.push(bonusItems[i]);
-    list.sort(function (a, b) {
-      return cellDist2(a.x, a.y, duck.x, duck.y) - cellDist2(b.x, b.y, duck.x, duck.y);
-    });
-    let pulled = 0;
-    for (let i = 0; i < list.length; i++) {
-      if (cellDist2(list[i].x, list[i].y, duck.x, duck.y) <= 1) continue;
-      if (magnetPullOne(list[i], max2)) pulled++;
-    }
-    if (pulled > 0) {
-      const c = cellCenter(duck.x, duck.y);
-      burstPx(c.x, c.y, ['#ff5f7a', '#ffd3dc', '#c77dff'], 3, 28, 0.35);
-    }
-  }
-
-  function updateElectricTrail() {
-    if (gameState !== 'playing' || costume !== 'flash') return;
-    const now = performance.now();
-    if (lastTrailAt && now - lastTrailAt < 30) return;
-    lastTrailAt = now;
-    const pos = critterPos(duck, gameTime);
-    electricTrail.push({
-      x: (pos.x + 0.5) * CELL, y: (pos.y + 0.5) * CELL,
-      born: now, life: 620
-    });
-    if (electricTrail.length > 40) electricTrail.shift();
-  }
-
-  function checkTriggers() {
-    if (gameState !== 'playing' || currentQuiz || currentCostumeSelect || countdown) return;
-    const gameplay = gameplayScore();
-    if (gameTime >= costumeCooldownUntil && gameplay >= nextCostumeScore) {
-      openCostumeSelect();
-      return;
-    }
-    if (!pondActive && gameTime >= pondCooldownUntil && score >= nextPondScore) {
-      startPond();
-    }
-    if (gameState !== 'playing') return;
-    if (eatenSinceQuiz >= nextQuizWorms || gameTime >= nextQuizTime) {
-      startQuiz();
-    }
-  }
-
-  /* ============================================================
-     v0.2: СПРАВКА
-     ============================================================ */
-  function openHelp() {
-    if (!dom.helpScreen) return;
-    if (gameState === 'playing') {
-      pauseGame();
-      helpAutoPaused = true;
-      hideOverlay(dom.pauseScreen);
-    } else {
-      helpAutoPaused = false;
-    }
-    showOverlay(dom.helpScreen);
-    sfxClick();
-    setTimeout(function () {
-      if (gameState === 'paused' || gameState === 'menu' || gameState === 'gameover') {
-        try { dom.helpCloseBtn.focus({ preventScroll: true }); } catch (err) { /* ignore */ }
-      }
-    }, 80);
-  }
-
-  function closeHelp() {
-    if (!dom.helpScreen || !dom.helpScreen.classList.contains('show')) return;
-    hideOverlay(dom.helpScreen);
-    sfxClick();
-    if (helpAutoPaused && gameState === 'paused') {
-      helpAutoPaused = false;
-      hideOverlay(dom.pauseScreen);
-      resumeGame();
-    } else {
-      helpAutoPaused = false;
-    }
   }
 
   /* ============================================================
@@ -5453,29 +2980,23 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     growPending = 0;
     segId = 0;
     entitySeq = 0;
-    const startX = Math.floor(COLS / 2);
-    const startY = Math.floor(ROWS / 2);
-    duck = { x: startX, y: startY, fromX: startX, fromY: startY, moveStart: 0, moveDuration: 0, walkPhase: 0 };
+    duck = { x: 12, y: 8, fromX: 12, fromY: 8, moveStart: 0, moveDuration: 0, walkPhase: 0 };
     body = [];
-    for (let i = 1; i <= 3; i++) body.push({ x: startX - i, y: startY, id: ++segId, smeared: false });
+    for (let i = 1; i <= 3; i++) body.push({ x: 12 - i, y: 8, id: ++segId, smeared: false });
     worms = [];
     bonusItems = [];
     helper = null;
     shield = false;
     goldUntil = 0;
     chiliUntil = 0;
-    goldMax = 10;
-    chiliMax = 7;
     bonusBag = shuffle(['trowel', 'gold', 'bread', 'chili', 'helper']);
     nextBonusAt = rand(4.5, 6.5);
     nextWormSpawnAt = 0;
-    nextQuizTime = rand(78, 100);
-    nextQuizWorms = randInt(10, 14);
+    nextQuizTime = rand(42, 58);
+    nextQuizWorms = randInt(5, 7);
     eatenSinceQuiz = 0;
     particles = [];
     floaters = [];
-    ripples = [];
-    electricTrail = [];
     currentQuiz = null;
     quizBag = [];
     lastQuestionId = -1;
@@ -5484,36 +3005,11 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     gameOverInfo = null;
     savedSignature = null;
     hudAcc = 0;
-    /* v0.2 */
-    costume = null;
-    costumeLevel = 0;
-    nextCostumeScore = costumeRequirement(0);
-    costumeCooldownUntil = 0;
-    quizScore = 0;
-    currentCostumeSelect = null;
-    countdown = null;
-    invincibleUntil = 0;
-    magnetNextAt = 0;
-    ghostReadyAt = 0;
-    pondActive = false;
-    pondStart = 0;
-    pondEnd = 0;
-    pondMaxDuration = POND_BASE_DURATION;
-    pondCount = 0;
-    nextPondScore = pondThreshold(0);
-    pondCooldownUntil = 0;
-    pondMix = 0;
-    costumeCounters = { bee: 0, ninja: 0 };
-    helpAutoPaused = false;
-    lastTrailAt = 0;
     for (let i = 0; i < WORM_TARGET; i++) spawnWorm();
     dom.quizOptions.innerHTML = '';
     dom.quizFeedback.className = 'quiz-feedback';
     dom.quizFeedback.innerHTML = '';
     dom.quizContinue.classList.remove('show');
-    dom.costumeOptions.innerHTML = '';
-    if (dom.countdownCostume) dom.countdownCostume.classList.remove('show');
-    updateCostumeUI();
     updateHudNumbers();
     updateBufferUI();
     updateBuffHud();
@@ -5572,9 +3068,8 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     mover.x = chosen.nx;
     mover.y = chosen.ny;
     mover.moveStart = gameTime;
-    const slowFactor = (costume === 'flash') ? 2.1 : 1;
-    mover.moveDuration = Math.min(0.62, (mover.stepMs / 1000) * 0.55);
-    mover.nextMoveAt = gameTime + (mover.stepMs / 1000) * slowFactor * rand(0.85, 1.15);
+    mover.moveDuration = Math.min(0.58, (mover.stepMs / 1000) * 0.55);
+    mover.nextMoveAt = gameTime + (mover.stepMs / 1000) * rand(0.85, 1.15);
   }
 
   function updateWorms() {
@@ -5605,52 +3100,28 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   }
 
   function checkQuizTrigger() {
-    checkTriggers();
+    if (gameState !== 'playing' || currentQuiz) return;
+    if (eatenSinceQuiz >= nextQuizWorms) startQuiz();
   }
 
   function eatWorm(w, byHelper) {
     const idx = worms.indexOf(w);
     if (idx < 0) return;
     worms.splice(idx, 1);
-    const goldMul = isGolden() ? 2 : 1;
-    const bizMul = (costume === 'business') ? 4 : 1;
-    const pts = 10 * goldMul * bizMul;
+    const mult = isGolden() ? 2 : 1;
+    const pts = 10 * mult;
     addScore(pts);
     eaten++;
     gameStats.worms++;
     eatenSinceQuiz++;
-    growPending += (costume === 'cosmo') ? 1 : 2;
-
-    let extraLabel = '';
-    if (costume === 'bee') {
-      costumeCounters.bee++;
-      if (costumeCounters.bee % 3 === 0) {
-        const honey = 30 * goldMul;
-        addScore(honey);
-        addFloater(w.x, w.y - 0.35, 'МЁД +' + honey, '#ffe36e', 12, 1100);
-        burstCell(w.x, w.y, ['#ffe36e', '#fff3a0', '#ffb23e', '#ffffff'], 8, 60, 0.65);
-        sfxBee();
-      }
-    }
-    if (costume === 'ninja' && !byHelper) {
-      costumeCounters.ninja++;
-      if (costumeCounters.ninja % 3 === 0) {
-        const removed = removeTailPile(1, true);
-        if (removed > 0) addFloater(duck.x, duck.y, 'НИНДЗЯ −' + removed, '#dfe8ff', 12, 1100);
-      }
-    }
-
-    let multLabel = '';
-    if (goldMul > 1) multLabel += ' ×2';
-    if (bizMul > 1) multLabel += ' ×4';
-    if (goldMul > 1 && bizMul > 1) multLabel = ' ×' + (goldMul * bizMul);
-    addFloater(w.x, w.y, (byHelper ? 'утёнок +' : '+') + pts + multLabel, goldMul > 1 ? '#ffe36e' : '#fff6d0', byHelper ? 11 : 14, 950);
+    growPending += 2;
+    addFloater(w.x, w.y, (byHelper ? 'утёнок +' : '+') + pts + (mult > 1 ? ' ×2' : ''), mult > 1 ? '#ffe36e' : '#fff6d0', byHelper ? 11 : 14, 950);
     burstCell(w.x, w.y, ['#ff8fb3', '#ffd2df', '#fff2a8', '#ffffff'], byHelper ? 6 : 9, 55, 0.65);
     if (byHelper) sfxQuack(1.35, 0.6);
     else sfxQuack(1 + Math.min(0.14, eaten * 0.004), 1);
     ensureWorms();
     updateHudNumbers();
-    checkTriggers();
+    checkQuizTrigger();
   }
 
   /* ============================================================
@@ -5679,7 +3150,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       bonusBag.unshift(type);
       return false;
     }
-    const life = (TYPE_LIFETIME[type] || 14) * (costume === 'pirate' ? 1.4 : 1);
+    const life = TYPE_LIFETIME[type] || 14;
     const stepMs = type === 'gold' ? rand(640, 790) : 0;
     bonusItems.push({
       id: ++entitySeq,
@@ -5711,15 +3182,13 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   }
 
   function freeChiliTime() {
-    chiliMax = buffDuration(7);
-    chiliUntil = gameTime + chiliMax;
-    const freezeUntil = gameTime + chiliMax + 0.2 + Math.random() * 0.7;
+    chiliUntil = gameTime + 7;
     for (let i = 0; i < worms.length; i++) {
-      worms[i].nextMoveAt = Math.max(worms[i].nextMoveAt, freezeUntil);
+      worms[i].nextMoveAt = Math.max(worms[i].nextMoveAt, gameTime + 7.15 + Math.random() * 0.7);
     }
     for (let i = 0; i < bonusItems.length; i++) {
       if (bonusItems[i].type === 'gold') {
-        bonusItems[i].nextMoveAt = Math.max(bonusItems[i].nextMoveAt, freezeUntil);
+        bonusItems[i].nextMoveAt = Math.max(bonusItems[i].nextMoveAt, gameTime + 7.15 + Math.random() * 0.7);
       }
     }
   }
@@ -5729,15 +3198,8 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     if (idx < 0) return;
     bonusItems.splice(idx, 1);
     gameStats.bonuses++;
-    const goldMul = isGolden() ? 2 : 1;
     const c = cellCenter(it.x, it.y);
     burstPx(c.x, c.y, ['#fff6c2', '#ffe36e', '#ffb3c8', '#ffffff'], 14, 75, 0.8);
-
-    if (costume === 'pirate') {
-      const bounty = 25 * goldMul;
-      addScore(bounty);
-      addFloater(it.x, it.y - 0.25, '+' + bounty + ' пиастры', '#ffe08a', 12, 1100);
-    }
 
     if (it.type === 'trowel') {
       const want = randInt(3, 5);
@@ -5747,19 +3209,18 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       sfxTrowel();
     } else if (it.type === 'gold') {
       const wasGolden = isGolden();
-      const bizMul = (costume === 'business') ? 4 : 1;
-      const pts = 25 * (wasGolden ? 2 : 1) * bizMul;
+      const pts = 25 * (wasGolden ? 2 : 1);
       addScore(pts);
       eaten++;
       gameStats.worms++;
       eatenSinceQuiz++;
-      growPending += (costume === 'cosmo') ? 1 : 2;
-      goldMax = buffDuration(10);
-      goldUntil = gameTime + goldMax;
-      addFloater(it.x, it.y, '+' + pts + (wasGolden ? ' ×2' : '') + (bizMul > 1 ? ' ×4' : ''), '#ffe36e', 15, 1100);
+      growPending += 2;
+      goldUntil = gameTime + 10;
+      addFloater(it.x, it.y, '+' + pts + (wasGolden ? ' ×2' : ''), '#ffe36e', 15, 1100);
       burstPx(c.x, c.y, ['#ffe36e', '#fff7c2', '#ffb703', '#ffffff'], 22, 105, 0.9);
-      showToast('ЗОЛОТАЯ ЛИХОРАДКА! Все очки ×2 на ' + goldMax.toFixed(0) + ' секунд', 'gold', 2100);
+      showToast('ЗОЛОТАЯ ЛИХОРАДКА! Все очки ×2 на 10 секунд', 'gold', 2100);
       sfxGold();
+      checkQuizTrigger();
     } else if (it.type === 'bread') {
       shield = true;
       addFloater(it.x, it.y, 'СЫТЫЙ ЩИТ!', '#ffe9c2', 13, 1200);
@@ -5768,28 +3229,25 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     } else if (it.type === 'chili') {
       freeChiliTime();
       addFloater(it.x, it.y, 'ПЕРЕЦ! +2/ШАГ', '#ffd0a8', 13, 1200);
-      showToast('Перец чили! Ускорение на ' + chiliMax.toFixed(0) + ' секунд и +2 очка за шаг', 'chili', 1900);
+      showToast('Перец чили! Ускорение на 7 секунд и +2 очка за шаг', 'chili', 1900);
       sfxChili();
     } else if (it.type === 'helper') {
-      const helperDuration = buffDuration(12);
       helper = {
         x: it.x, y: it.y,
         fromX: it.x, fromY: it.y,
         facing: 1,
         moveStart: 0, moveDuration: 0,
         nextMoveAt: gameTime + 0.2,
-        until: gameTime + helperDuration,
-        maxDuration: helperDuration,
+        until: gameTime + 12,
         lastAxis: 'x',
         eaten: 0
       };
       addFloater(it.x, it.y, 'УТЁНОК СО ТОБОЙ!', '#fff7c2', 13, 1200);
-      showToast('Утёнок-помощник с тобой ' + helperDuration.toFixed(0) + ' секунд!', 'helper', 1900);
+      showToast('Утёнок-помощник с тобой 12 секунд!', 'helper', 1900);
       sfxHelper();
     }
     updateHudNumbers();
     updateBuffHud();
-    checkTriggers();
   }
 
   /* ============================================================
@@ -5926,7 +3384,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     dom.quizFeedback.className = 'quiz-feedback';
     dom.quizFeedback.innerHTML = '';
     dom.quizContinue.classList.remove('show');
-    dom.quizContinue.textContent = 'Продолжить: отсчёт 3… 2… 1… ▶';
     dom.quizCard.classList.remove('correct', 'bad');
     dom.quizTimer.classList.remove('low');
     dom.quizTimerFill.style.width = '100%';
@@ -5952,7 +3409,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     qz.answered = true;
     qz.selected = chosen;
     qz.timedOut = !!timedOut;
-    qz.continueAt = now + 3600;
+    qz.continueAt = now + 3200;
 
     const buttons = dom.quizOptions.querySelectorAll('.quiz-answer');
     for (let i = 0; i < buttons.length; i++) {
@@ -5973,7 +3430,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       const mult = isGolden() ? 2 : 1;
       const total = (100 + speedBonus) * mult;
       addScore(total);
-      quizScore += total;
       gameStats.quizCorrect++;
       const removed = removeTailPile(1, true);
       if (removed > 0) addFloater(duck.x, duck.y, '−' + removed + ' кучка', '#ffe9a8', 12, 1200);
@@ -6018,10 +3474,16 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
 
   function closeQuiz() {
     if (gameState !== 'quiz' || !currentQuiz) return;
-    currentQuiz = null;
     hideOverlay(dom.quizModal);
+    currentQuiz = null;
+    gameState = 'playing';
+    tickAcc = 0;
+    nextQuizTime = gameTime + rand(40, 60);
+    nextQuizWorms = randInt(5, 7);
+    eatenSinceQuiz = 0;
+    lastFrame = performance.now();
     updateBufferUI();
-    startCountdown('quiz');
+    updateBuffHud();
   }
 
   /* ============================================================
@@ -6046,20 +3508,12 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     updateBufferUI();
 
     const d = DIRS[dir];
-    let nx = duck.x + d.x;
-    let ny = duck.y + d.y;
-    let wrapped = false;
-    const canWrap = pondActive || isInvincible();
+    const nx = duck.x + d.x;
+    const ny = duck.y + d.y;
 
     if (!inBounds(nx, ny)) {
-      if (canWrap) {
-        nx = ((nx % COLS) + COLS) % COLS;
-        ny = ((ny % ROWS) + ROWS) % ROWS;
-        wrapped = true;
-      } else {
-        die('wall', nx, ny, -1);
-        return;
-      }
+      die('wall', nx, ny, -1);
+      return;
     }
 
     if (dir === 'left') facing = -1;
@@ -6067,31 +3521,15 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
 
     let hitIndex = -1;
     for (let i = 0; i < body.length; i++) {
-      const seg = body[i];
-      if (seg.smeared || seg.x !== nx || seg.y !== ny) continue;
+      const s = body[i];
+      if (s.smeared || s.x !== nx || s.y !== ny) continue;
       if (i === body.length - 1 && growPending === 0) continue;
       hitIndex = i;
       break;
     }
 
     if (hitIndex >= 0) {
-      const ghostReady = costume === 'ghost' && gameTime >= ghostReadyAt;
-      if (isInvincible()) {
-        body[hitIndex].smeared = true;
-        const c = cellCenter(nx, ny);
-        addFloater(nx, ny, 'БЕССМЕРТИЕ!', '#dffaff', 12, 950);
-        burstPx(c.x, c.y, ['#8fe8ff', '#ffffff', '#ffe36e', '#5d6228'], 12, 65, 0.7);
-        sfxGhost();
-      } else if (ghostReady) {
-        body[hitIndex].smeared = true;
-        ghostReadyAt = gameTime + GHOST_COOLDOWN;
-        const c = cellCenter(nx, ny);
-        addFloater(nx, ny, 'СКВОЗЬ!', '#f3e8ff', 13, 1000);
-        burstPx(c.x, c.y, ['#d9c7ff', '#ffffff', '#8fe8ff', '#5d6228', '#8a8f42'], 16, 70, 0.8);
-        sfxGhost();
-        showToast('Призрак прошёл сквозь помёт! Перезарядка ' + GHOST_COOLDOWN + ' с', 'ghost', 1500);
-        updateBuffHud();
-      } else if (shield) {
+      if (shield) {
         shield = false;
         body[hitIndex].smeared = true;
         const c = cellCenter(nx, ny);
@@ -6115,17 +3553,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     duck.y = ny;
     duck.moveStart = gameTime;
     duck.moveDuration = Math.max(0.045, Math.min(0.23, (interval / 1000) * 0.82));
-    if (wrapped) {
-      duck.fromX = nx;
-      duck.fromY = ny;
-      duck.moveDuration = 0;
-      addRipple(oldX, oldY, 28, 650, '#d6fbff');
-      addRipple(nx, ny, 32, 750, '#d6fbff');
-      const c = cellCenter(nx, ny);
-      burstPx(c.x, c.y, ['#bff6ff', '#7fe0ff', '#ffffff'], 8, 50, 0.6);
-      sfxWarp();
-      if (pondActive) addFloater(nx, ny, 'ПЛЮХ!', '#d6fbff', 11, 750);
-    }
     duck.walkPhase++;
 
     body.unshift({ x: oldX, y: oldY, id: ++segId, smeared: false });
@@ -6145,9 +3572,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
 
     const bi = bonusItems.findIndex(function (it) { return it.x === nx && it.y === ny; });
     if (bi >= 0) collectBonus(bonusItems[bi]);
-    if (gameState !== 'playing') return;
-
-    checkTriggers();
   }
 
   /* ============================================================
@@ -6194,10 +3618,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   function showGameOver() {
     if (gameState !== 'dying') return;
     gameState = 'gameover';
-    currentCostumeSelect = null;
-    countdown = null;
-    helpAutoPaused = false;
-    queue = [];
     hideDeathBanner();
     dom.screen.classList.remove('screen-shake');
     const info = {
@@ -6348,14 +3768,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     dom.bestValue.textContent = formatScore(Math.max(getBestScore(), score));
     dom.levelValue.textContent = pad2(getLevel());
     dom.wormsValue.textContent = pad2(gameStats.worms);
-    if (dom.nextCostumeLeft) dom.nextCostumeLeft.textContent = String(Math.max(0, Math.ceil(nextCostumeScore - gameplayScore())));
-    if (dom.nextPondLeft) dom.nextPondLeft.textContent = String(Math.max(0, Math.ceil(nextPondScore - score)));
-    if (dom.hudSubInfo) {
-      let sub = 'Поле ' + COLS + '×' + ROWS + ' · геймплей ' + Math.round(layout.ratio * 100) + '% экрана';
-      if (pondActive) sub += ' · пруд идёт';
-      else if (costume) sub += ' · ' + COSTUME_BY_ID[costume].name;
-      dom.hudSubInfo.textContent = sub;
-    }
   }
 
   function updateBestHud() {
@@ -6379,15 +3791,14 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
   }
 
   function updateBuffHud() {
-    const active = gameState === 'playing' || gameState === 'paused' || gameState === 'quiz' ||
-      gameState === 'costume' || gameState === 'countdown' || gameState === 'dying';
+    const active = gameState === 'playing' || gameState === 'paused' || gameState === 'quiz' || gameState === 'dying';
     let count = 0;
 
     const g = active ? Math.max(0, goldUntil - gameTime) : 0;
     if (g > 0) {
       dom.buffGold.classList.remove('hidden');
       dom.buffGoldTime.textContent = g.toFixed(1).replace('.', ',') + ' с';
-      dom.buffGoldFill.style.width = clamp(g / (goldMax || 10) * 100, 0, 100).toFixed(1) + '%';
+      dom.buffGoldFill.style.width = clamp(g / 10 * 100, 0, 100).toFixed(1) + '%';
       count++;
     } else {
       dom.buffGold.classList.add('hidden');
@@ -6397,7 +3808,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     if (c > 0) {
       dom.buffChili.classList.remove('hidden');
       dom.buffChiliTime.textContent = c.toFixed(1).replace('.', ',') + ' с';
-      dom.buffChiliFill.style.width = clamp(c / (chiliMax || 7) * 100, 0, 100).toFixed(1) + '%';
+      dom.buffChiliFill.style.width = clamp(c / 7 * 100, 0, 100).toFixed(1) + '%';
       count++;
     } else {
       dom.buffChili.classList.add('hidden');
@@ -6407,7 +3818,7 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     if (h > 0) {
       dom.buffHelper.classList.remove('hidden');
       dom.buffHelperTime.textContent = h.toFixed(1).replace('.', ',') + ' с';
-      dom.buffHelperFill.style.width = clamp(h / (helper.maxDuration || 12) * 100, 0, 100).toFixed(1) + '%';
+      dom.buffHelperFill.style.width = clamp(h / 12 * 100, 0, 100).toFixed(1) + '%';
       count++;
     } else {
       dom.buffHelper.classList.add('hidden');
@@ -6420,41 +3831,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       count++;
     } else {
       dom.buffShield.classList.add('hidden');
-    }
-
-    const inv = active ? Math.max(0, invincibleUntil - gameTime) : 0;
-    if (inv > 0) {
-      dom.buffInvincible.classList.remove('hidden');
-      dom.buffInvincibleTime.textContent = inv.toFixed(1).replace('.', ',') + ' с';
-      dom.buffInvincibleFill.style.width = clamp(inv / INVINCIBLE_SECONDS * 100, 0, 100).toFixed(1) + '%';
-      count++;
-    } else {
-      dom.buffInvincible.classList.add('hidden');
-    }
-
-    if (active && costume === 'ghost') {
-      dom.buffGhost.classList.remove('hidden');
-      const rem = Math.max(0, ghostReadyAt - gameTime);
-      const ready = rem <= 0;
-      dom.buffGhost.classList.toggle('ready', ready);
-      dom.buffGhostTime.textContent = ready ? 'ГОТОВ' : rem.toFixed(1).replace('.', ',') + ' с';
-      dom.buffGhostFill.style.width = (ready ? 100 : clamp((1 - rem / GHOST_COOLDOWN) * 100, 0, 100)).toFixed(1) + '%';
-      count++;
-    } else {
-      dom.buffGhost.classList.add('hidden');
-      dom.buffGhost.classList.remove('ready');
-    }
-
-    if (costume && active) count++;
-
-    if (dom.pondBadge) {
-      const showPond = pondActive && active;
-      dom.pondBadge.classList.toggle('show', showPond);
-      if (showPond) {
-        const rem = Math.max(0, pondEnd - gameTime);
-        dom.pondTime.textContent = rem.toFixed(1).replace('.', ',') + ' с';
-        dom.pondFill.style.width = clamp(rem / (pondMaxDuration || POND_BASE_DURATION) * 100, 0, 100).toFixed(1) + '%';
-      }
     }
 
     dom.buffHint.classList.toggle('hidden', count > 0);
@@ -6522,7 +3898,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     gameState = 'playing';
     lastFrame = performance.now();
     tickAcc = 0;
-    pondMix = 0;
     if (document.activeElement && typeof document.activeElement.blur === 'function') {
       try { document.activeElement.blur(); } catch (err) { /* ignore */ }
     }
@@ -6563,12 +3938,8 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     hideDeathBanner();
     dom.screen.classList.remove('screen-shake');
     currentQuiz = null;
-    currentCostumeSelect = null;
-    countdown = null;
-    helpAutoPaused = false;
     resetRoundData();
     gameState = 'menu';
-    pondMix = 0;
     renderLeaderboards(null);
     updateBestHud();
     updateHudNumbers();
@@ -6586,7 +3957,10 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
      ОТРИСОВКА: ПОЛЯНКА, ХВОСТ, ЧЕРВЯЧКИ, БОНУСЫ, УТКА, ЭФФЕКТЫ
      ============================================================ */
   function drawEllipseShadow(ctx, cx, cy, rx, ry) {
-    if (sprites.shadow) ctx.drawImage(sprites.shadow, cx - rx, cy - ry, rx * 2, ry * 2);
+    ctx.fillStyle = 'rgba(30,62,22,.24)';
+    ctx.beginPath();
+    ctx.ellipse(cx, cy, rx, ry, 0, 0, TAU);
+    ctx.fill();
   }
 
   function drawTrail(ctx, now) {
@@ -6595,32 +3969,22 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       const seg = body[i];
       const cx = (seg.x + 0.5) * CELL;
       const cy = (seg.y + 0.5) * CELL;
+      drawEllipseShadow(ctx, cx, cy + 8, 10, 3.8);
       if (seg.smeared) {
-        drawEllipseShadow(ctx, cx, cy + 8, 11, 3.2);
         ctx.drawImage(sprites.smear, seg.x * CELL, seg.y * CELL);
         continue;
       }
-      drawEllipseShadow(ctx, cx, cy + 11, 11.6, 3.6);
       const bob = (i % 2 === 0) ? -1 : 0;
       ctx.drawImage(sprites.poop, seg.x * CELL, seg.y * CELL + bob);
-      // лёгкий запах и мушка у каждой третьей кучки — чтобы силуэт читался сразу
-      if (i % 3 === 0) {
+      if (i % 2 === 0) {
         const t = now * 0.003 + i * 1.3;
         const rise = ((now * 0.011 + i * 5) % 9);
-        const wx = seg.x * CELL + 19 + Math.round(Math.sin(t) * 2);
-        const wy = seg.y * CELL + 1 - rise;
+        const wx = seg.x * CELL + 20 + Math.round(Math.sin(t) * 2);
+        const wy = seg.y * CELL + 2 - rise;
         ctx.fillStyle = 'rgba(214,236,160,.42)';
         ctx.fillRect(Math.round(wx), Math.round(wy), 2, 2);
         ctx.fillStyle = 'rgba(214,236,160,.24)';
         ctx.fillRect(Math.round(wx + (i % 3 === 0 ? 2 : -2)), Math.round(wy - 3), 1, 1);
-      }
-      if (i % 4 === 0) {
-        const fx = seg.x * CELL + 8 + Math.sin(now * 0.007 + i * 2.1) * 7;
-        const fy = seg.y * CELL + 4 + Math.cos(now * 0.009 + i * 1.7) * 3;
-        ctx.fillStyle = '#2b2415';
-        ctx.fillRect(Math.round(fx), Math.round(fy), 2, 1);
-        ctx.fillStyle = 'rgba(255,255,255,.55)';
-        ctx.fillRect(Math.round(fx), Math.round(fy), 1, 1);
       }
     }
   }
@@ -6648,12 +4012,15 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     const cy = py + CELL / 2;
     const frozenNow = frozen;
     drawEllipseShadow(ctx, cx, cy + 6, 11, 3.4);
-    if (golden && sprites.glowWormGold) {
-      const pulse = 0.55 + 0.16 * Math.sin(now * 0.008 + phase);
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.drawImage(sprites.glowWormGold, cx - 24, cy - 24, 48, 48);
-      ctx.restore();
+    if (golden) {
+      const pulse = 0.36 + 0.14 * Math.sin(now * 0.008 + phase);
+      const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 23);
+      g.addColorStop(0, 'rgba(255,228,96,' + pulse.toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,214,60,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 23, 0, TAU);
+      ctx.fill();
     }
     let ox = 0;
     let oy = 0;
@@ -6697,14 +4064,18 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       if (it.type === 'gold') {
         drawWormAt(ctx, px, py, it.phase, sprites.wormGold, now, isChili(), true);
       } else {
+        const glowCols = TYPE_GLOW[it.type];
         const pulse = 0.7 + 0.3 * Math.sin(now * 0.006 + it.id);
-        const glowKey = it.type === 'trowel' ? 'glowTrowel' : (it.type === 'bread' ? 'glowBread' : (it.type === 'chili' ? 'glowChiliItem' : 'glowHelper'));
-        const glowSprite = sprites[glowKey];
-        if (glowSprite) {
-          ctx.save();
+        if (glowCols) {
+          const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 21);
+          g.addColorStop(0, glowCols[0]);
+          g.addColorStop(1, glowCols[1]);
           ctx.globalAlpha = alpha * pulse;
-          ctx.drawImage(glowSprite, cx - 21, cy - 21, 42, 42);
-          ctx.restore();
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(cx, cy, 21, 0, TAU);
+          ctx.fill();
+          ctx.globalAlpha = alpha;
         }
         drawEllipseShadow(ctx, cx, cy + 9, 10, 3.6);
         const spr = it.type === 'helper' ? sprites.helper[0] : sprites[it.type];
@@ -6741,13 +4112,15 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     const pos = critterPos(helper, gameTime);
     const cx = pos.x * CELL + CELL / 2;
     const cy = pos.y * CELL + CELL / 2;
-    const pulse = 0.55 + 0.22 * Math.sin(now * 0.008);
-    if (sprites.glowHelper) {
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.drawImage(sprites.glowHelper, cx - 23, cy - 23, 46, 46);
-      ctx.restore();
-    }
+    const pulse = 0.45 + 0.2 * Math.sin(now * 0.008);
+
+    const g = ctx.createRadialGradient(cx, cy, 1, cx, cy, 22);
+    g.addColorStop(0, 'rgba(255,244,150,' + pulse.toFixed(3) + ')');
+    g.addColorStop(1, 'rgba(255,236,120,0)');
+    ctx.fillStyle = g;
+    ctx.beginPath();
+    ctx.arc(cx, cy, 22, 0, TAU);
+    ctx.fill();
 
     drawEllipseShadow(ctx, cx, cy + 10, 10, 3.8);
     const fr = helper.moveDuration > 0 && gameTime - helper.moveStart < helper.moveDuration
@@ -6770,60 +4143,36 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
 
   function drawDuck(ctx, now) {
     const pos = critterPos(duck, gameTime);
-    const cx = pos.x * CELL + CELL / 2;
-    const cy = pos.y * CELL + CELL / 2;
-    const playing = gameState === 'playing' || gameState === 'dying' || gameState === 'countdown';
-    const tt = (gameState === 'menu' || gameState === 'paused' || gameState === 'quiz' || gameState === 'costume' || gameState === 'gameover') ? now / 1000 : gameTime;
-    const invincible = isInvincible() && (gameState === 'playing' || gameState === 'dying' || gameState === 'paused' || gameState === 'quiz' || gameState === 'costume');
+    const px = pos.x * CELL;
+    const py = pos.y * CELL;
+    const cx = px + CELL / 2;
+    const cy = py + CELL / 2;
+    const playing = gameState === 'playing' || gameState === 'dying';
+    const tt = (gameState === 'menu' || gameState === 'paused' || gameState === 'quiz') ? now / 1000 : gameTime;
 
-    if (isGolden() && sprites.glowGold) {
-      const pulse = 0.52 + 0.2 * Math.sin(now * 0.009);
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.drawImage(sprites.glowGold, cx - 29, cy - 29, 58, 58);
-      ctx.restore();
+    if (isGolden()) {
+      const pulse = 0.5 + 0.22 * Math.sin(now * 0.009);
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 27);
+      g.addColorStop(0, 'rgba(255,236,120,' + pulse.toFixed(3) + ')');
+      g.addColorStop(0.6, 'rgba(255,206,60,.2)');
+      g.addColorStop(1, 'rgba(255,196,40,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 27, 0, TAU);
+      ctx.fill();
     }
-    if (isChili() && sprites.glowChili) {
-      const pulse = 0.52 + 0.2 * Math.sin(now * 0.022);
-      ctx.save();
-      ctx.globalAlpha = pulse;
-      ctx.drawImage(sprites.glowChili, cx - 27, cy - 27, 54, 54);
-      ctx.restore();
-    }
-    if (invincible && sprites.glowCyan) {
-      const ip = 0.6 + 0.25 * Math.sin(now * 0.03);
-      ctx.save();
-      ctx.globalAlpha = ip;
-      ctx.drawImage(sprites.glowCyan, cx - 27, cy - 27, 54, 54);
-      ctx.restore();
-    }
-    if (costume === 'ghost' && sprites.glowViolet) {
-      const gp = 0.42 + 0.14 * Math.sin(now * 0.006);
-      ctx.save();
-      ctx.globalAlpha = gp;
-      ctx.drawImage(sprites.glowViolet, cx - 28, cy - 28, 56, 56);
-      ctx.restore();
+    if (isChili()) {
+      const pulse = 0.42 + 0.2 * Math.sin(now * 0.022);
+      const g = ctx.createRadialGradient(cx, cy, 2, cx, cy, 25);
+      g.addColorStop(0, 'rgba(255,118,52,' + pulse.toFixed(3) + ')');
+      g.addColorStop(1, 'rgba(255,86,32,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.arc(cx, cy, 25, 0, TAU);
+      ctx.fill();
     }
 
     drawEllipseShadow(ctx, cx, cy + 11, 11, 4.2);
-
-    // Магнитное поле: пульсирующие кольца вокруг утки
-    if (costume === 'magneto') {
-      const R = MAGNET_RADIUS * CELL;
-      const ph = (gameTime % MAGNET_PERIOD) / MAGNET_PERIOD;
-      for (let k = 0; k < 2; k++) {
-        const p = (ph + k * 0.5) % 1;
-        const rr = 12 + R * p;
-        ctx.save();
-        ctx.globalAlpha = (1 - p) * 0.38;
-        ctx.strokeStyle = k === 0 ? '#ff6b86' : '#c77dff';
-        ctx.lineWidth = 2;
-        ctx.beginPath();
-        ctx.arc(cx, cy, rr, 0, TAU);
-        ctx.stroke();
-        ctx.restore();
-      }
-    }
 
     if (shield) {
       const sp = 0.75 + 0.25 * Math.sin(now * 0.007);
@@ -6847,233 +4196,57 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     let wing = 1;
     let feet = 0;
     if (playing) {
-      const flapPeriod = isChili() ? 0.085 : (hasCostume('flash') ? 0.105 : 0.155);
+      const flapPeriod = isChili() ? 0.085 : 0.155;
       const seq = [0, 1, 2, 1];
       wing = seq[Math.floor(tt / flapPeriod) % 4];
-      feet = duck.walkPhase % 2;
+      feet = (gameState === 'dying') ? (duck.walkPhase % 2) : (duck.walkPhase % 2);
     } else {
       const seq = [1, 2, 1, 0];
       wing = seq[Math.floor(now / 230) % 4];
       feet = Math.floor(now / 420) % 2;
     }
     const bob = playing ? 0 : Math.round(Math.sin(now * 0.0032) * 1.2);
-    const frames = (costume && sprites.duckCostumes && sprites.duckCostumes[costume]) ? sprites.duckCostumes[costume] : sprites.duck;
-    const def = costume ? COSTUME_BY_ID[costume] : null;
-
-    let alpha = 1;
-    if (def && def.alpha) alpha = def.alpha;
-    if (invincible) {
-      const blink = Math.floor(now / 95) % 2 === 0;
-      alpha = blink ? 1 : 0.28;
-    }
 
     ctx.save();
     ctx.translate(Math.round(cx), Math.round(cy + bob));
     ctx.scale(facing, 1);
-    ctx.globalAlpha = alpha;
-    ctx.drawImage(frames[wing][feet], -CELL / 2, -CELL / 2);
-    ctx.restore();
-  }
-
-  function drawMagnetField(ctx, now) {
-    if (costume !== 'magneto' || (gameState !== 'playing' && gameState !== 'paused' && gameState !== 'quiz' && gameState !== 'costume' && gameState !== 'countdown')) return;
-    const pos = critterPos(duck, gameTime);
-    const cx = pos.x * CELL + CELL / 2;
-    const cy = pos.y * CELL + CELL / 2;
-    const R = MAGNET_RADIUS * CELL;
-    const max2 = MAGNET_RADIUS * MAGNET_RADIUS;
-    ctx.save();
-    ctx.lineWidth = 1.5;
-    ctx.setLineDash([4, 5]);
-    ctx.lineDashOffset = -(now * 0.03) % 9;
-    const all = worms.concat(bonusItems);
-    for (let i = 0; i < all.length; i++) {
-      const it = all[i];
-      if (cellDist2(it.x, it.y, duck.x, duck.y) > max2) continue;
-      const ip = critterPos(it, gameTime);
-      const ix = ip.x * CELL + CELL / 2;
-      const iy = ip.y * CELL + CELL / 2;
-      ctx.strokeStyle = 'rgba(255,120,150,.38)';
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(ix, iy);
-      ctx.stroke();
-      ctx.fillStyle = 'rgba(255,220,230,.8)';
-      ctx.fillRect(Math.round(ix - 1), Math.round(iy - 1), 2, 2);
-    }
-    ctx.restore();
-  }
-
-  function drawElectricTrail(ctx, now) {
-    if (!electricTrail.length) return;
-    ctx.save();
-    ctx.lineCap = 'round';
-    ctx.lineJoin = 'round';
-    for (let pass = 0; pass < 2; pass++) {
-      ctx.strokeStyle = pass === 0 ? 'rgba(70,205,255,.36)' : 'rgba(255,246,150,.92)';
-      ctx.lineWidth = pass === 0 ? 7 : 2.8;
-      ctx.beginPath();
-      for (let i = 1; i < electricTrail.length; i++) {
-        const a = electricTrail[i - 1];
-        const b = electricTrail[i];
-        const age = (now - b.born) / b.life;
-        if (age < 0 || age >= 1) continue;
-        const damp = 6.5 * (1 - age * 0.35);
-        const jig = Math.round(Math.sin(i * 12.7 + Math.floor(now / 42) * 4.1) * damp);
-        const jig2 = Math.round(Math.cos(i * 9.3 + Math.floor(now / 37) * 3.3) * damp);
-        ctx.moveTo(a.x + jig2, a.y + jig);
-        ctx.lineTo((a.x + b.x) / 2 + jig, (a.y + b.y) / 2 - jig2);
-        ctx.lineTo(b.x - jig2, b.y - jig);
-      }
-      ctx.stroke();
-    }
-    ctx.fillStyle = 'rgba(255,255,255,.86)';
-    for (let i = 3; i < electricTrail.length; i += 4) {
-      const b = electricTrail[i];
-      const age = (now - b.born) / b.life;
-      if (age < 0 || age >= 1) continue;
-      ctx.fillRect(Math.round(b.x + (i % 2 ? 3 : -3)), Math.round(b.y - 3 + (i % 3)), 2, 2);
-    }
-    ctx.restore();
-  }
-
-  function drawRipples(ctx, now, alpha) {
-    if (!ripples.length) return;
-    ctx.save();
-    for (let i = 0; i < ripples.length; i++) {
-      const r = ripples[i];
-      const t = clamp((now - r.born) / r.life, 0, 1);
-      if (t >= 1) continue;
-      const ease = 1 - (1 - t) * (1 - t);
-      const rad = Math.max(2, r.maxR * ease);
-      ctx.globalAlpha = (1 - t) * 0.85 * alpha;
-      ctx.strokeStyle = r.color;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      ctx.ellipse(r.x, r.y, rad, rad * 0.46, 0, 0, TAU);
-      ctx.stroke();
-      ctx.globalAlpha = (1 - t) * 0.4 * alpha;
-      ctx.beginPath();
-      ctx.ellipse(r.x, r.y, rad * 0.62, rad * 0.28, 0, 0, TAU);
-      ctx.stroke();
-    }
-    ctx.restore();
-  }
-
-  function drawWaterFx(ctx, now, mix) {
-    const time = now / 1000;
-    const bands = Math.max(4, Math.floor(H / 68));
-    const cols = Math.ceil(W / 210) + 1;
-    ctx.save();
-    ctx.globalAlpha = mix;
-
-    // Проход 1: светлые гребни волн (один fillStyle на весь проход)
-    ctx.fillStyle = 'rgba(205,252,255,.20)';
-    for (let r = 0; r < bands; r++) {
-      const seedBase = r * 37 + 11;
-      const y = 14 + r * (H - 28) / bands + Math.sin(time * 1.2 + seedBase) * 2.5;
-      const dirSign = r % 2 === 0 ? 1 : -1;
-      const speed = 14 + (r % 4) * 4;
-      for (let k = 0; k < cols; k++) {
-        const seed = seedBase + k * 91;
-        let x = (seed * 47 + dirSign * time * speed) % (W + 160);
-        if (x < 0) x += W + 160;
-        x -= 80;
-        ctx.fillRect(Math.round(x), Math.round(y), 13 + (seed % 13), 2);
-      }
-    }
-    // Проход 2: нижние блики
-    ctx.fillStyle = 'rgba(205,252,255,.10)';
-    for (let r = 0; r < bands; r++) {
-      const seedBase = r * 37 + 11;
-      const y = 14 + r * (H - 28) / bands + Math.sin(time * 1.2 + seedBase) * 2.5 + 4;
-      const dirSign = r % 2 === 0 ? 1 : -1;
-      const speed = 14 + (r % 4) * 4;
-      for (let k = 0; k < cols; k++) {
-        const seed = seedBase + k * 91;
-        let x = (seed * 47 + dirSign * time * speed) % (W + 160);
-        if (x < 0) x += W + 160;
-        x -= 80;
-        ctx.fillRect(Math.round(x + 6), Math.round(y), Math.max(5, (13 + (seed % 13)) - 7), 2);
-      }
-    }
-    // Проход 3: короткие яркие штрихи
-    ctx.fillStyle = 'rgba(240,255,255,.16)';
-    for (let r = 0; r < bands; r += 2) {
-      const seedBase = r * 37 + 11;
-      const y = 14 + r * (H - 28) / bands + Math.sin(time * 1.2 + seedBase) * 2.5 - 1;
-      const dirSign = r % 2 === 0 ? 1 : -1;
-      const speed = 14 + (r % 4) * 4;
-      for (let k = 0; k < cols; k++) {
-        const seed = seedBase + k * 91;
-        if (seed % 3 !== 0) continue;
-        let x = (seed * 47 + dirSign * time * speed) % (W + 160);
-        if (x < 0) x += W + 160;
-        x -= 80;
-        ctx.fillRect(Math.round(x + 3), Math.round(y), Math.max(3, (13 + (seed % 13)) - 6), 1);
-      }
-    }
-
-    // Солнечные искры: один fillStyle, альфа через globalAlpha
-    ctx.fillStyle = '#fff9d2';
-    for (let i = 0; i < 14; i++) {
-      const tw = Math.sin(time * 2.1 + i * 2.17);
-      if (tw < 0.4) continue;
-      const sx = 16 + ((i * 149 + 37) % (W - 32));
-      const sy = 16 + ((i * 83 + 19) % (H - 32));
-      const sz = (i % 4 === 0) ? 2 : 1;
-      ctx.globalAlpha = mix * Math.min(1, (tw - 0.4) * 1.4);
-      ctx.fillRect(sx - sz * 2, sy, sz * 5, sz);
-      ctx.fillRect(sx, sy - sz * 2, sz, sz * 5);
-      ctx.fillRect(sx, sy, sz, sz);
-    }
-    ctx.globalAlpha = mix;
-
-    // Блики у кромки воды
-    ctx.fillStyle = 'rgba(220,255,255,.15)';
-    ctx.fillRect(0, 0, W, 2);
-    ctx.fillRect(0, H - 2, W, 2);
+    ctx.drawImage(sprites.duck[wing][feet], -CELL / 2, -CELL / 2);
     ctx.restore();
   }
 
   function drawAtmosphere(ctx, now) {
-    const edge = Math.max(12, Math.round(Math.min(W, H) * 0.05));
     if (isGolden()) {
       const pulse = 0.75 + 0.25 * Math.sin(now * 0.007);
-      ctx.fillStyle = 'rgba(255,190,36,' + (0.2 * pulse).toFixed(3) + ')';
-      ctx.fillRect(0, 0, W, edge);
-      ctx.fillRect(0, H - edge, W, edge);
-      ctx.fillRect(0, edge, edge, H - edge * 2);
-      ctx.fillRect(W - edge, edge, edge, H - edge * 2);
-      for (let pass = 0; pass < 2; pass++) {
-        ctx.fillStyle = pass === 0 ? 'rgba(255,244,170,.6)' : 'rgba(255,255,235,.9)';
-        for (let i = 0; i < 12; i++) {
-          const tw = Math.sin(now * 0.0045 + i * 1.73);
-          if (tw <= 0.12) continue;
-          const sx = 18 + ((i * 149 + 37) % (W - 36));
-          const sy = 20 + ((i * 83 + 19) % (H - 40));
-          const sz = (i % 4 === 0) ? 2 : 1;
-          if (pass === 0) {
-            ctx.fillRect(sx - sz * 2, sy, sz * 5, sz);
-            ctx.fillRect(sx, sy - sz * 2, sz, sz * 5);
-          } else {
-            ctx.fillRect(sx, sy, sz, sz);
-          }
-        }
+      const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.28, W / 2, H / 2, W * 0.64);
+      g.addColorStop(0, 'rgba(255,216,80,0)');
+      g.addColorStop(1, 'rgba(255,186,36,' + (0.24 * pulse).toFixed(3) + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 18; i++) {
+        const tw = Math.max(0, Math.sin(now * 0.0045 + i * 1.73));
+        if (tw <= 0.08) continue;
+        const sx = 18 + ((i * 149 + 37) % (W - 36));
+        const sy = 20 + ((i * 83 + 19) % (H - 40));
+        const sz = (i % 4 === 0) ? 2 : 1;
+        ctx.fillStyle = 'rgba(255,244,170,' + (0.25 + 0.6 * tw).toFixed(3) + ')';
+        ctx.fillRect(sx - sz * 2, sy, sz * 5, sz);
+        ctx.fillRect(sx, sy - sz * 2, sz, sz * 5);
+        ctx.fillStyle = 'rgba(255,255,235,' + (0.35 + 0.6 * tw).toFixed(3) + ')';
+        ctx.fillRect(sx, sy, sz, sz);
       }
     }
     if (isChili()) {
       const pulse = 0.7 + 0.3 * Math.sin(now * 0.018);
-      ctx.fillStyle = 'rgba(255,70,20,' + (0.2 * pulse).toFixed(3) + ')';
-      ctx.fillRect(0, 0, W, edge);
-      ctx.fillRect(0, H - edge, W, edge);
-      ctx.fillRect(0, edge, edge, H - edge * 2);
-      ctx.fillRect(W - edge, edge, edge, H - edge * 2);
-      ctx.fillStyle = 'rgba(255,170,70,.48)';
-      for (let i = 0; i < 10; i++) {
+      const g = ctx.createRadialGradient(W / 2, H / 2, H * 0.3, W / 2, H / 2, W * 0.62);
+      g.addColorStop(0, 'rgba(255,90,30,0)');
+      g.addColorStop(1, 'rgba(255,70,20,' + (0.2 * pulse).toFixed(3) + ')');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, W, H);
+      for (let i = 0; i < 12; i++) {
         const t = ((now * 0.00035 + i * 0.137) % 1);
         const hx = 24 + ((i * 113 + 53) % (W - 48)) + Math.sin(now * 0.006 + i) * 4;
         const hy = H - 22 - t * 70;
+        ctx.fillStyle = 'rgba(255,170,70,' + ((1 - t) * 0.55).toFixed(3) + ')';
         ctx.fillRect(Math.round(hx), Math.round(hy), 2, 3);
       }
     }
@@ -7090,44 +4263,23 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     ctx.globalAlpha = 1;
   }
 
-  function getFloaterSprite(text, color, size) {
-    const key = text + '|' + color + '|' + size;
-    let sprite = floaterCache.get(key);
-    if (sprite) return sprite;
-    const font = '900 ' + size + 'px "Courier New", Consolas, monospace';
-    const probe = makeCanvas(8, 8).getContext('2d');
-    probe.font = font;
-    const padX = 4;
-    const padY = 4;
-    const w = Math.max(8, Math.ceil(probe.measureText(text).width) + padX * 2);
-    const h = Math.ceil(size * 1.35) + padY * 2;
-    sprite = makeCanvas(w, h);
-    const c = sprite.getContext('2d');
-    c.font = font;
-    c.textAlign = 'left';
-    c.textBaseline = 'middle';
-    c.lineJoin = 'round';
-    c.lineWidth = 3.5;
-    c.strokeStyle = 'rgba(44,28,14,.92)';
-    c.strokeText(text, padX, h / 2);
-    c.fillStyle = color;
-    c.fillText(text, padX, h / 2);
-    if (floaterCache.size > 96) floaterCache.clear();
-    floaterCache.set(key, sprite);
-    return sprite;
-  }
-
   function drawFloaters(ctx, now) {
-    if (!floaters.length) return;
     ctx.save();
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
     for (let i = 0; i < floaters.length; i++) {
       const f = floaters[i];
       const t = clamp((now - f.born) / f.life, 0, 1);
       const alpha = t < 0.68 ? 1 : Math.max(0, 1 - (t - 0.68) / 0.32);
       const y = f.y - 10 - t * 26;
-      const sprite = getFloaterSprite(f.text, f.color, f.size);
       ctx.globalAlpha = alpha;
-      ctx.drawImage(sprite, Math.round(f.x - sprite.width / 2), Math.round(y - sprite.height / 2));
+      ctx.font = '900 ' + f.size + 'px "Courier New", Consolas, monospace';
+      ctx.lineWidth = 3.5;
+      ctx.strokeStyle = 'rgba(44,28,14,.92)';
+      ctx.strokeText(f.text, f.x, y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, y);
     }
     ctx.restore();
   }
@@ -7147,20 +4299,10 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     ctx.imageSmoothingEnabled = false;
     ctx.globalAlpha = 1;
     ctx.drawImage(sprites.bg, 0, 0);
-    if (pondMix > 0.004) {
-      ctx.save();
-      ctx.globalAlpha = Math.min(1, pondMix);
-      ctx.drawImage(sprites.waterBg, 0, 0);
-      ctx.restore();
-      drawWaterFx(ctx, now, Math.min(1, pondMix));
-      drawRipples(ctx, now, Math.min(1, pondMix));
-    }
-    drawMagnetField(ctx, now);
     drawTrail(ctx, now);
     drawBonusItems(ctx, now);
     drawWorms(ctx, now);
     drawHelper(ctx, now);
-    drawElectricTrail(ctx, now);
     drawDuck(ctx, now);
     drawAtmosphere(ctx, now);
     drawParticles(ctx);
@@ -7196,45 +4338,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     if (code === 'KeyM') {
       e.preventDefault();
       toggleSound();
-      return;
-    }
-
-    if (dom.helpScreen && dom.helpScreen.classList.contains('show')) {
-      if (code === 'Escape' || code === 'KeyH' || code === 'Space' || code === 'Enter') {
-        e.preventDefault();
-        closeHelp();
-      }
-      return;
-    }
-
-    if (code === 'KeyH' && (gameState === 'menu' || gameState === 'playing' || gameState === 'paused' || gameState === 'gameover')) {
-      e.preventDefault();
-      openHelp();
-      return;
-    }
-
-    if (gameState === 'costume') {
-      if (currentCostumeSelect && !currentCostumeSelect.resolved) {
-        let pickIdx = -1;
-        if (code === 'Digit1' || code === 'Numpad1') pickIdx = 0;
-        else if (code === 'Digit2' || code === 'Numpad2') pickIdx = 1;
-        else if (code === 'Digit3' || code === 'Numpad3') pickIdx = 2;
-        if (pickIdx >= 0 && currentCostumeSelect.options[pickIdx]) {
-          e.preventDefault();
-          chooseCostume(currentCostumeSelect.options[pickIdx], false);
-          return;
-        }
-      }
-      if (code === 'Space' || code === 'Enter') {
-        if (!activeElementIsControl()) e.preventDefault();
-      } else if (code.indexOf('Arrow') === 0) {
-        e.preventDefault();
-      }
-      return;
-    }
-
-    if (gameState === 'countdown') {
-      if (code.indexOf('Arrow') === 0 || KEY_DIR[code] || code === 'Space' || code === 'Enter') e.preventDefault();
       return;
     }
 
@@ -7469,12 +4572,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     dom.restartBtn.addEventListener('click', function () { startGame(); });
     dom.menuBtn.addEventListener('click', function () { goToMenu(); });
     dom.quizContinue.addEventListener('click', function () { closeQuiz(); });
-    if (dom.helpBtn) dom.helpBtn.addEventListener('click', function () { openHelp(); });
-    if (dom.helpCloseBtn) dom.helpCloseBtn.addEventListener('click', function () { closeHelp(); });
-    const helpOpeners = document.querySelectorAll('.js-help');
-    for (let i = 0; i < helpOpeners.length; i++) {
-      helpOpeners[i].addEventListener('click', function () { openHelp(); });
-    }
     dom.saveRecordBtn.addEventListener('click', function () { saveRecord(); });
     dom.playerName.addEventListener('input', function () {
       // мягкая чистка прямо при вводе: без управляющих символов и угловых скобок
@@ -7489,14 +4586,6 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
     const dlBtns = document.querySelectorAll('.js-download');
     for (let i = 0; i < dlBtns.length; i++) {
       dlBtns[i].addEventListener('click', function () { downloadUpdatedCopy(this); });
-    }
-
-    window.addEventListener('resize', onResize);
-    window.addEventListener('orientationchange', function () {
-      setTimeout(onResize, 80);
-    });
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener('resize', onResize);
     }
 
     document.addEventListener('visibilitychange', function () {
@@ -7557,43 +4646,27 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
       if (gameState === 'playing') {
         updateWorms();
         updateBonusItems();
-        updateMagnet();
       }
       if (gameState === 'playing') updateHelper();
       if (gameState === 'playing') {
-        updatePond();
         updateSpawns();
-        checkTriggers();
+        if (gameState === 'playing' && gameTime >= nextQuizTime) startQuiz();
       }
-      if (gameState === 'playing') updateElectricTrail();
     } else if (gameState === 'quiz') {
       updateQuizTimer(now);
-    } else if (gameState === 'costume') {
-      updateCostumeTimer(now);
-    } else if (gameState === 'countdown') {
-      updateCountdown(now);
     } else if (gameState === 'dying') {
       if (now - deathAt >= 1750) showGameOver();
     }
 
-    updatePondVisual(dt);
     updateFx(dt, now);
-
-    // В меню, на паузе и поверх модальных окон не тратим кадры на перерисовку сцены под оверлеем
-    const fullRate = gameState === 'playing' || gameState === 'dying';
-    if (!fullRate && now - lastIdleDraw < 160) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    if (!fullRate) lastIdleDraw = now;
 
     if (gameState === 'playing') {
       hudAcc += dt;
-      if (hudAcc >= 0.08) {
+      if (hudAcc >= 0.1) {
         hudAcc = 0;
         updateHudNumbers();
-        updateBuffHud();
       }
+      updateBuffHud();
     }
 
     draw(now);
@@ -7604,11 +4677,19 @@ body.landscape-phone .toast{max-width:76%;font-size:9.5px;padding:4px 8px}
      ЗАПУСК
      ============================================================ */
   function initGame() {
-    applyLayout();
-    buildHelpCostumes();
+    buildSprites();
+
+    const iconEls = document.querySelectorAll('[data-icon]');
+    for (let i = 0; i < iconEls.length; i++) {
+      const key = iconEls[i].getAttribute('data-icon');
+      if (sprites.icons[key]) iconEls[i].src = sprites.icons[key];
+    }
+    if (dom.pauseMascot) {
+      dom.pauseMascot.src = sprites.duck[1][0].toDataURL('image/png');
+    }
+
     bindEvents();
     updateSoundButtons();
-    updateCostumeUI();
     goToMenu();
     lastFrame = performance.now();
     requestAnimationFrame(frame);
